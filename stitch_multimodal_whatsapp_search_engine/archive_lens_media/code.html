@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Archive Lens - Media</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-container": "#ffffff",
+                    "surface-container": "#edeeef",
+                    "surface-tint": "#005bc0",
+                    "on-surface": "#191c1d",
+                    "on-tertiary-fixed-variant": "#38485c",
+                    "on-primary": "#ffffff",
+                    "secondary-fixed": "#d5e3ff",
+                    "surface-container-low": "#f3f4f5",
+                    "on-secondary-fixed": "#001b3c",
+                    "tertiary-fixed-dim": "#b7c8e0",
+                    "primary-fixed": "#d8e2ff",
+                    "tertiary-fixed": "#d3e4fd",
+                    "inverse-surface": "#2e3132",
+                    "surface-container-high": "#e7e8e9",
+                    "on-tertiary-fixed": "#0b1d2f",
+                    "tertiary-container": "#68788e",
+                    "secondary": "#315f9d",
+                    "on-error-container": "#93000a",
+                    "surface-variant": "#e1e3e4",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary-container": "#154986",
+                    "primary": "#005bbf",
+                    "on-primary-fixed-variant": "#004493",
+                    "surface-container-highest": "#e1e3e4",
+                    "tertiary": "#4f5f74",
+                    "outline-variant": "#c1c6d6",
+                    "primary-fixed-dim": "#adc7ff",
+                    "on-secondary": "#ffffff",
+                    "on-primary-container": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "surface-dim": "#d9dadb",
+                    "on-primary-fixed": "#001a41",
+                    "primary-container": "#1a73e8",
+                    "error": "#ba1a1a",
+                    "background": "#f8f9fa",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface-variant": "#414754",
+                    "on-secondary-fixed-variant": "#114784",
+                    "outline": "#727785",
+                    "secondary-fixed-dim": "#a8c8ff",
+                    "on-error": "#ffffff",
+                    "on-background": "#191c1d",
+                    "inverse-on-surface": "#f0f1f2",
+                    "surface-bright": "#f8f9fa",
+                    "surface": "#f8f9fa",
+                    "secondary-container": "#90bafe",
+                    "inverse-primary": "#adc7ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "xl": "32px",
+                    "gutter": "16px",
+                    "sm": "8px",
+                    "unit": "4px",
+                    "lg": "24px",
+                    "container-max": "1280px",
+                    "xs": "4px",
+                    "md": "16px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "label-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "title-md": ["Inter"],
+                    "code-sm": ["jetbrainsMono"],
+                    "headline-lg-mobile": ["Inter"],
+                    "body-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "display-lg": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "title-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "code-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1;
+        }
+        /* Hide scrollbar for chip lists but allow scrolling */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body-sm antialiased min-h-screen pb-24 md:pb-8 flex flex-col md:items-center">
+<!-- TopAppBar from JSON -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-md shadow-sm">
+<div class="flex items-center justify-between px-gutter w-full h-14 max-w-[1280px] mx-auto">
+<button class="text-primary dark:text-primary-fixed-dim hover:bg-surface-variant/50 dark:hover:bg-surface-variant/20 transition-all duration-200 active:scale-95 p-2 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="search_spark">search_spark</span>
+</button>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary dark:text-primary-fixed-dim flex-1 text-center">Archive Search</h1>
+<!-- Desktop Nav Cluster (Hidden on Mobile) -->
+<nav class="hidden md:flex items-center gap-6 mr-4">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1" href="#"><span class="material-symbols-outlined text-[18px]">search</span>Search</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1" href="#"><span class="material-symbols-outlined text-[18px]">history</span>History</a>
+<a class="font-label-md text-label-md text-primary font-bold flex items-center gap-1 border-b-2 border-primary pb-1" href="#"><span class="material-symbols-outlined text-[18px] filled">perm_media</span>Media</a>
+</nav>
+<button class="text-primary dark:text-primary-fixed-dim hover:bg-surface-variant/50 dark:hover:bg-surface-variant/20 transition-all duration-200 active:scale-95 p-2 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="w-full max-w-[1280px] mx-auto pt-16 px-gutter md:px-lg flex-1">
+<!-- Filter Chips (Sticky under header) -->
+<div class="sticky top-14 z-40 bg-surface/90 backdrop-blur-sm py-4 -mx-gutter px-gutter md:mx-0 md:px-0 mb-4 overflow-x-auto no-scrollbar flex gap-2 w-screen md:w-full">
+<button class="whitespace-nowrap px-4 py-1.5 rounded-full font-label-md text-label-md bg-primary-container text-on-primary-container shadow-sm transition-colors">
+                All
+            </button>
+<button class="whitespace-nowrap px-4 py-1.5 rounded-full font-label-md text-label-md bg-transparent border border-outline-variant text-on-surface-variant hover:bg-surface-variant/50 transition-colors">
+                Images
+            </button>
+<button class="whitespace-nowrap px-4 py-1.5 rounded-full font-label-md text-label-md bg-transparent border border-outline-variant text-on-surface-variant hover:bg-surface-variant/50 transition-colors">
+                Videos
+            </button>
+<button class="whitespace-nowrap px-4 py-1.5 rounded-full font-label-md text-label-md bg-transparent border border-outline-variant text-on-surface-variant hover:bg-surface-variant/50 transition-colors">
+                Documents
+            </button>
+<button class="whitespace-nowrap px-4 py-1.5 rounded-full font-label-md text-label-md bg-transparent border border-outline-variant text-on-surface-variant hover:bg-surface-variant/50 transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">tune</span> Filter
+            </button>
+</div>
+<!-- Media Grid Group: November -->
+<section class="mb-8">
+<h2 class="font-title-md text-title-md text-on-surface mb-4 pl-1">November 2023</h2>
+<!-- Masonry Container -->
+<div class="columns-2 md:columns-3 lg:columns-4 gap-2 md:gap-4 space-y-2 md:space-y-4">
+<!-- Media Item: Image (Tall) -->
+<div class="break-inside-avoid relative group rounded-lg overflow-hidden border border-surface-container-high bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+<img alt="Document photo" class="w-full h-auto object-cover" data-alt="A close-up, high-resolution photograph of a modern, minimalist coffee shop interior. Soft, diffused natural light spills across a pristine white marble table. A sleek ceramic coffee cup with delicate latte art sits perfectly off-center. The background is softly blurred, showing hints of modern wood paneling and gentle green indoor plants. The overall aesthetic is bright, clean, and highly sophisticated, matching a premium light-mode UI style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDjQ-8BzSQoWaPnEsqgLfmAqm9yj6sxSJUAZlh7oAF7P_fMzDhXqsRCdxa93nZD2bxGV3EtazlHAZxR5erbTA0EpRSkrewjxtr0YHK6dpLtB7kxO_uO2vZ3Cx0TEHJVclmiLKm9iVSSqUclvpbbRnkmLLrive4uGBBISUYR-bVjWjQcHntVKMH9pvuIW73zdw4jvJUYLnXdkKRheZl8ZWDJuH9zM0qSV_XDhG2_sabLi3T4i55pwPWaC7vxFbAY82GJGAdC-kZcGs"/>
+<div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="font-label-md text-label-md text-white">Nov 28</span>
+</div>
+</div>
+<!-- Media Item: Video -->
+<div class="break-inside-avoid relative group rounded-lg overflow-hidden border border-surface-container-high bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+<img alt="Video thumbnail" class="w-full h-[180px] object-cover" data-alt="A vibrant landscape photograph captured at golden hour, serving as a video thumbnail. Rolling hills covered in lush, emerald green grass are bathed in warm, directional sunlight, casting long, soft shadows. In the distance, a solitary, majestic oak tree stands against a gradient sky of soft peach and pale blue. The image evokes a sense of calm and technological precision, typical of a high-end AI platform's sample media." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_WK9BsmB3bXeDUjkunQZDBR0ym5zaJbFuLhiBo_G4ZaxDXbntDTcb4IJgJ9OHh-LA_ftyRDPFhiHfMQzxgdBmk1JcVIedi4uHHLQL7zEzbsbM46kPLAsNpQDP9YX_9fX9EFOV8rnhuuC-Pn9G5vgjgNyZgMrziNr3I6VxomSqYvH8EABlSvP1JPBEx6wpd-BLfIuBmld5RdDciyLxb1G9GWKKKk8HntbY2M56fGaHVtSCRyL9pehBH7hwpIMzP2nyVzRKjtesEZI"/>
+<div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
+<div class="bg-surface/80 backdrop-blur-md rounded-full p-2 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-primary text-[24px] filled">play_arrow</span>
+</div>
+</div>
+<div class="absolute bottom-2 right-2 bg-black/60 rounded px-1.5 py-0.5">
+<span class="font-label-md text-[10px] text-white">0:45</span>
+</div>
+</div>
+<!-- Media Item: Image (Squareish) -->
+<div class="break-inside-avoid relative group rounded-lg overflow-hidden border border-surface-container-high bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+<img alt="Screenshot" class="w-full h-auto object-cover" data-alt="A crisp, stylized photograph of a sleek modern workspace. A pristine white desk surface holds a closed, metallic silver laptop and a minimalist black notebook. A pair of elegant wireframe glasses rests on top of the notebook. The lighting is bright and even, casting almost invisible ambient shadows, creating a high-tech, orderly, and sophisticated light-mode aesthetic perfect for an AI-driven search interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmhMpaZ-UQkrRtSsrNYx3Vc0E8sjqAaZLKbh2fTcmUumo0jB56vWf7hpAcm2MMlyShGZvMR4wcvZ0peINzldB44WZUgTIzL6Lt8ImWFrPK5P3xbDfMSUkbIpIoejHLXEtV6YgJbEaxTFJ2zGdosoXS82iFRIwJnE78kgHo2_Y5QbY08lFOTXq8Hdd1tNAusPKPkeDXJpKYTgzmvnChQomLLsB9xE9RANt14uLXmW-_yBH1gbTeQShzXYlQshUZUe_rvhD76EOhSXs"/>
+</div>
+<!-- Media Item: Document Preview (Simulated) -->
+<div class="break-inside-avoid relative group rounded-lg overflow-hidden border border-surface-container-high bg-surface-container-low p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col items-center justify-center min-h-[160px]">
+<div class="bg-error-container text-on-error-container p-3 rounded-full mb-2 shadow-sm">
+<span class="material-symbols-outlined text-[32px]">picture_as_pdf</span>
+</div>
+<span class="font-title-md text-body-sm text-center text-on-surface line-clamp-2">Q3_Financial_Report_Final_V2.pdf</span>
+<span class="font-label-md text-label-md text-on-surface-variant mt-1">2.4 MB</span>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar from JSON (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center py-2 px-4 bg-surface/80 dark:bg-surface/80 backdrop-blur-md z-50 pb-safe shadow-lg">
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-5 py-1 hover:text-primary dark:hover:text-primary-fixed-dim transition-transform duration-200 active:scale-90">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+<span class="font-label-md text-label-md mt-1">Search</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-5 py-1 hover:text-primary dark:hover:text-primary-fixed-dim transition-transform duration-200 active:scale-90">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-md text-label-md mt-1">History</span>
+</button>
+<!-- Active Tab: Media -->
+<button class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-full px-5 py-1 transition-transform duration-200 active:scale-90">
+<span class="material-symbols-outlined filled" data-icon="perm_media">perm_media</span>
+<span class="font-label-md text-label-md mt-1">Media</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-5 py-1 hover:text-primary dark:hover:text-primary-fixed-dim transition-transform duration-200 active:scale-90">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-md text-label-md mt-1">Settings</span>
+</button>
+</nav>
+</body></html>

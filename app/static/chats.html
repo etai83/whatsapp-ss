@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Archive Lens — Chats</title>
+  <meta name="description" content="Browse your WhatsApp chats and message histories."/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: {
+          "primary": "#005bbf", "on-primary": "#ffffff",
+          "primary-container": "#1a73e8", "on-primary-container": "#ffffff",
+          "secondary": "#315f9d", "on-secondary": "#ffffff",
+          "secondary-container": "#90bafe", "on-secondary-container": "#154986",
+          "tertiary": "#4f5f74",
+          "surface": "#f8f9fa", "on-surface": "#191c1d",
+          "surface-container-lowest": "#ffffff",
+          "surface-container-low": "#f3f4f5",
+          "surface-container": "#edeeef",
+          "surface-container-high": "#e7e8e9",
+          "on-surface-variant": "#414754",
+          "outline-variant": "#c1c6d6", "outline": "#727785",
+          "background": "#f8f9fa",
+          "error": "#ba1a1a",
+        },
+        fontFamily: { "inter": ["Inter"] },
+        fontSize: {
+          "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "500" }],
+          "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+          "title-md": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+          "headline-lg-mobile": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+        }
+      }}
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; min-height: 100dvh; }
+    .glass-panel { background: rgba(248,249,250,0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(225,227,228,0.4); }
+    .pb-safe { padding-bottom: max(env(safe-area-inset-bottom,0px),0px); }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation: fadeInUp 0.35s ease forwards; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .ai-gradient-bg { background: linear-gradient(135deg, #005bbf 0%, #315f9d 60%, #4f5f74 100%); }
+    
+    /* Scrollbar Styling for Scrollable Message List */
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: rgba(114, 119, 133, 0.2); border-radius: 9999px; }
+    .chat-scroll::-webkit-scrollbar-thumb:hover { background: rgba(114, 119, 133, 0.4); }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen pb-24 md:pb-8">
+
+<!-- Desktop layout wrapper -->
+<div class="md:flex md:h-screen">
+  <!-- Desktop sidebar -->
+  <nav class="hidden md:flex w-64 bg-surface-container-lowest border-r border-outline-variant/30 flex-col py-6 px-4 shrink-0">
+    <div class="flex items-center gap-3 mb-8 px-2">
+      <div class="w-10 h-10 rounded-full ai-gradient-bg flex items-center justify-center shadow-sm">
+        <span class="material-symbols-outlined text-white" style="font-variation-settings:'FILL' 1;">manage_search</span>
+      </div>
+      <span class="font-bold text-on-surface text-lg">Archive Lens</span>
+    </div>
+    <a data-nav="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors mb-1 cursor-pointer">
+      <span class="material-symbols-outlined">search</span> Search
+    </a>
+    <a data-nav="/history" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors mb-1 cursor-pointer">
+      <span class="material-symbols-outlined">history</span> History
+    </a>
+    <a data-nav="/chats" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container font-medium mb-1 cursor-pointer">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">forum</span> Chats
+    </a>
+    <a data-nav="/media" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors mb-1 cursor-pointer">
+      <span class="material-symbols-outlined">perm_media</span> Media
+    </a>
+    <a data-nav="/settings" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer">
+      <span class="material-symbols-outlined">settings</span> Settings
+    </a>
+  </nav>
+
+  <!-- Main content -->
+  <div class="flex-1 md:overflow-y-auto hide-scrollbar">
+    <!-- TopAppBar -->
+    <header class="sticky top-0 w-full z-50 bg-surface/80 backdrop-blur-md shadow-sm flex items-center justify-between px-4 h-14">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full ai-gradient-bg flex items-center justify-center md:hidden">
+          <span class="material-symbols-outlined text-white" style="font-size:18px;font-variation-settings:'FILL' 1;">manage_search</span>
+        </div>
+        <h1 class="font-semibold text-on-surface" style="font-size:20px;">Chats</h1>
+      </div>
+    </header>
+
+    <main class="px-4 md:px-6 py-4 max-w-4xl mx-auto space-y-6">
+      
+      <!-- Stats Dashboard -->
+      <div id="chats-stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 fade-in">
+        <div class="glass-panel rounded-xl p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined">forum</span>
+          </div>
+          <div>
+            <div id="stat-chats-count" class="text-xl font-bold text-on-surface">0</div>
+            <div class="text-label-md text-on-surface-variant">Chats</div>
+          </div>
+        </div>
+        <div class="glass-panel rounded-xl p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-secondary/10 text-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined">chat</span>
+          </div>
+          <div>
+            <div id="stat-messages-count" class="text-xl font-bold text-on-surface">0</div>
+            <div class="text-label-md text-on-surface-variant">Messages</div>
+          </div>
+        </div>
+        <div class="glass-panel rounded-xl p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center">
+            <span class="material-symbols-outlined">perm_media</span>
+          </div>
+          <div>
+            <div id="stat-media-count" class="text-xl font-bold text-on-surface">0</div>
+            <div class="text-label-md text-on-surface-variant">Media Files</div>
+          </div>
+        </div>
+        <div class="glass-panel rounded-xl p-4 flex items-center gap-3">
+          <div id="stat-errors-icon-bg" class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center">
+            <span class="material-symbols-outlined">error</span>
+          </div>
+          <div>
+            <div id="stat-errors-count" class="text-xl font-bold text-on-surface">0</div>
+            <div class="text-label-md text-on-surface-variant">Errors</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="flex items-center gap-3">
+        <div class="relative flex-1">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" style="font-size:20px;">search</span>
+          <input id="filter-input" type="text" placeholder="Filter chats by name…"
+            class="w-full bg-surface-container-low border border-outline-variant rounded-full py-2 pl-10 pr-4 text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-shadow"
+            oninput="filterChats(this.value)"/>
+        </div>
+      </div>
+
+      <!-- Accordion list of chats -->
+      <div id="chats-container" class="space-y-3">
+        <div class="text-center py-16 text-on-surface-variant">
+          <div class="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center mx-auto mb-4">
+            <span class="material-symbols-outlined" style="font-size:32px;">forum</span>
+          </div>
+          <p class="text-body-lg">Loading chats…</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile bottom nav -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 pb-safe bg-surface/80 backdrop-blur-md shadow-lg border-t border-outline-variant/20">
+  <div class="flex justify-around items-center py-2 px-4 h-16">
+    <a data-nav="/" class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:text-primary transition-colors cursor-pointer">
+      <span class="material-symbols-outlined">search</span>
+      <span class="text-label-md mt-1">Search</span>
+    </a>
+    <a data-nav="/history" class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:text-primary transition-colors cursor-pointer">
+      <span class="material-symbols-outlined">history</span>
+      <span class="text-label-md mt-1">History</span>
+    </a>
+    <a data-nav="/chats" class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-5 py-1 cursor-pointer">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">forum</span>
+      <span class="text-label-md mt-1">Chats</span>
+    </a>
+    <a data-nav="/media" class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:text-primary transition-colors cursor-pointer">
+      <span class="material-symbols-outlined">perm_media</span>
+      <span class="text-label-md mt-1">Media</span>
+    </a>
+    <a data-nav="/settings" class="flex flex-col items-center justify-center text-on-surface-variant px-5 py-1 hover:text-primary transition-colors cursor-pointer">
+      <span class="material-symbols-outlined">settings</span>
+      <span class="text-label-md mt-1">Settings</span>
+    </a>
+  </div>
+</nav>
+
+<script src="/static/js/app.js"></script>
+<script>
+let allChats = [];
+
+async function loadChats() {
+  try {
+    const data = await api.get('/api/chats');
+    allChats = data.chats || [];
+    calculateDashboardStats(allChats);
+    renderChats(allChats);
+  } catch(e) {
+    document.getElementById('chats-container').innerHTML = `
+      <div class="text-center py-12 text-on-surface-variant">
+        <span class="material-symbols-outlined text-4xl block mb-2 text-error">error</span>
+        Failed to load chats history.
+      </div>`;
+  }
+}
+
+function calculateDashboardStats(chats) {
+  let totalChats = chats.length;
+  let totalMessages = 0;
+  let totalMedia = 0;
+  let totalErrors = 0;
+
+  chats.forEach(c => {
+    totalMessages += c.message_count || 0;
+    totalMedia += c.media_count || 0;
+    totalErrors += c.error_count || 0;
+  });
+
+  document.getElementById('stat-chats-count').textContent = totalChats;
+  document.getElementById('stat-messages-count').textContent = totalMessages;
+  document.getElementById('stat-media-count').textContent = totalMedia;
+  document.getElementById('stat-errors-count').textContent = totalErrors;
+
+  const errorIconBg = document.getElementById('stat-errors-icon-bg');
+  if (totalErrors > 0) {
+    errorIconBg.className = 'w-10 h-10 rounded-full bg-red-100 text-error flex items-center justify-center';
+  } else {
+    errorIconBg.className = 'w-10 h-10 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center';
+  }
+}
+
+function filterChats(q) {
+  const filtered = q ? allChats.filter(c => c.name.toLowerCase().includes(q.toLowerCase())) : allChats;
+  renderChats(filtered);
+}
+
+function renderChats(chats) {
+  const container = document.getElementById('chats-container');
+  if (!chats.length) {
+    container.innerHTML = `
+      <div class="text-center py-16 text-on-surface-variant">
+        <div class="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center mx-auto mb-4">
+          <span class="material-symbols-outlined" style="font-size:32px;">forum</span>
+        </div>
+        <p class="text-body-lg">No chats found</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = chats.map((chat, idx) => {
+    const typeIcon = chat.type === 'group' ? 'groups' : 'person';
+    const errorBadge = chat.error_count > 0 
+      ? `<span class="bg-red-100 text-error font-semibold text-xs px-2 py-0.5 rounded-full flex items-center gap-1 hover:scale-105 transition-transform" title="${chat.error_count} error(s) in sync/attachments">
+           <span class="material-symbols-outlined" style="font-size:14px">warning</span> ${chat.error_count}
+         </span>`
+      : '';
+
+    return `
+      <div class="glass-panel rounded-xl overflow-hidden shadow-sm border border-outline-variant/30 hover:border-primary/20 transition-all duration-200 fade-in" id="chat-card-${idx}">
+        <!-- Accordion Header -->
+        <button onclick="toggleChat(${idx})" class="w-full flex items-center justify-between p-4 focus:outline-none hover:bg-surface-container-low/40 transition-colors text-left">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-xl">${typeIcon}</span>
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-semibold text-on-surface truncate text-body-lg">${escapeHtml(chat.name)}</h3>
+              <div class="text-xs text-on-surface-variant capitalize mt-0.5">${chat.type}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="bg-primary/10 text-primary font-medium text-xs px-2.5 py-0.5 rounded-full" title="${chat.message_count} total messages">
+              ${chat.message_count} msgs
+            </span>
+            <span class="bg-teal-100 text-teal-800 font-medium text-xs px-2.5 py-0.5 rounded-full flex items-center gap-0.5" title="${chat.media_count} media files">
+              <span class="material-symbols-outlined" style="font-size:12px">photo</span> ${chat.media_count}
+            </span>
+            ${errorBadge}
+            <span id="chevron-${idx}" class="material-symbols-outlined transition-transform duration-300 ml-1 text-on-surface-variant">expand_more</span>
+          </div>
+        </button>
+
+        <!-- Accordion Body (Messages dropdown) -->
+        <div id="messages-container-${idx}" class="hidden border-t border-outline-variant/30 bg-surface-container-lowest/50">
+          <div class="p-4 space-y-3 max-h-96 overflow-y-auto chat-scroll flex flex-col-reverse" id="message-list-${idx}">
+            ${chat.messages.map(msg => renderMessageBubble(msg)).join('')}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleChat(idx) {
+  const container = document.getElementById(`messages-container-${idx}`);
+  const chevron = document.getElementById(`chevron-${idx}`);
+  const card = document.getElementById(`chat-card-${idx}`);
+  
+  if (container.classList.contains('hidden')) {
+    container.classList.remove('hidden');
+    chevron.style.transform = 'rotate(180deg)';
+    card.classList.add('ring-1', 'ring-primary/20', 'shadow-md');
+  } else {
+    container.classList.add('hidden');
+    chevron.style.transform = '';
+    card.classList.remove('ring-1', 'ring-primary/20', 'shadow-md');
+  }
+}
+
+function renderMessageBubble(msg) {
+  const isMe = msg.sender === 'You';
+  const bubbleBg = isMe 
+    ? 'bg-primary/5 border border-primary/10 self-end ml-12' 
+    : 'bg-surface-container-low border border-outline-variant/30 self-start mr-12';
+  
+  const senderColor = isMe ? 'text-primary' : 'text-secondary';
+  const time = msg.timestamp 
+    ? new Date(msg.timestamp).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : '';
+
+  let mediaHtml = '';
+  if (msg.media_url) {
+    if (msg.type === 'image') {
+      mediaHtml = `
+        <div class="mt-2 overflow-hidden rounded-lg border border-outline-variant/30 bg-surface-container max-w-sm">
+          <img src="${escapeHtml(msg.media_url)}" class="max-h-60 object-cover w-full cursor-zoom-in" onclick="window.open('${escapeHtml(msg.media_url)}', '_blank')" />
+        </div>`;
+    } else if (msg.type === 'voice_note' || msg.type === 'audio' || msg.type === 'ptt') {
+      mediaHtml = `
+        <div class="mt-2 p-2 bg-surface-container rounded-lg flex items-center gap-2 max-w-xs border border-outline-variant/20 shadow-sm">
+          <audio controls class="w-full h-8" src="${escapeHtml(msg.media_url)}"></audio>
+        </div>`;
+    } else if (msg.type === 'document') {
+      const filename = msg.media_url.split('path=').pop().split('/').pop();
+      mediaHtml = `
+        <a href="${escapeHtml(msg.media_url)}" download class="mt-2 p-2.5 bg-surface-container border border-outline-variant/20 rounded-lg flex items-center gap-2 max-w-xs hover:bg-surface-container-high transition-colors shadow-sm">
+          <span class="material-symbols-outlined text-secondary">description</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-body-sm font-medium text-on-surface truncate">${escapeHtml(filename)}</div>
+            <div class="text-label-md text-on-surface-variant">Download document</div>
+          </div>
+          <span class="material-symbols-outlined text-outline">download</span>
+        </a>`;
+    }
+  }
+
+  let errorHtml = '';
+  if (msg.error) {
+    if (msg.type === 'revoked') {
+      errorHtml = `
+        <div class="mt-1 flex items-center gap-1 text-xs text-error font-medium">
+          <span class="material-symbols-outlined" style="font-size:14px">block</span>
+          This message was deleted or revoked.
+        </div>`;
+    } else {
+      errorHtml = `
+        <div class="mt-1 flex items-center gap-1 text-xs text-error font-medium">
+          <span class="material-symbols-outlined" style="font-size:14px">warning</span>
+          Media attachment missing (sync failure).
+        </div>`;
+    }
+  }
+
+  // Header for bubble (sender name, hidden for me if obvious)
+  const headerHtml = `<div class="text-xs font-bold ${senderColor} mb-1">${escapeHtml(msg.sender)}</div>`;
+  const formattedBody = escapeHtml(msg.body).replace(/\n/g, '<br/>');
+
+  return `
+    <div class="flex flex-col max-w-[85%] rounded-2xl p-3 shadow-sm ${bubbleBg}">
+      ${headerHtml}
+      <div class="text-body-sm text-on-surface leading-relaxed">${formattedBody}</div>
+      ${mediaHtml}
+      ${errorHtml}
+      <span class="text-label-md text-outline mt-1.5 self-end tracking-tight">${time}</span>
+    </div>`;
+}
+
+document.addEventListener('DOMContentLoaded', loadChats);
+</script>
+</body>
+</html>

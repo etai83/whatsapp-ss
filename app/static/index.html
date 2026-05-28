@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Archive Lens — Search</title>
+  <meta name="description" content="Search your WhatsApp history with text or images using AI-powered semantic search."/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: { extend: {
+        colors: {
+          "surface-tint": "#005bc0", "surface-variant": "#e1e3e4",
+          "background": "#f8f9fa", "on-background": "#191c1d",
+          "surface": "#f8f9fa", "on-surface": "#191c1d",
+          "on-surface-variant": "#414754",
+          "surface-container-lowest": "#ffffff",
+          "surface-container-low": "#f3f4f5",
+          "surface-container": "#edeeef",
+          "surface-container-high": "#e7e8e9",
+          "surface-container-highest": "#e1e3e4",
+          "outline": "#727785", "outline-variant": "#c1c6d6",
+          "primary": "#005bbf", "on-primary": "#ffffff",
+          "primary-container": "#1a73e8", "on-primary-container": "#ffffff",
+          "primary-fixed": "#d8e2ff",
+          "secondary": "#315f9d", "on-secondary": "#ffffff",
+          "secondary-container": "#90bafe", "on-secondary-container": "#154986",
+          "tertiary": "#4f5f74", "on-tertiary": "#ffffff",
+          "error": "#ba1a1a",
+        },
+        borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        spacing: { "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "gutter": "16px" },
+        fontFamily: { "inter": ["Inter"] },
+        fontSize: {
+          "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "500" }],
+          "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+          "title-md": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+          "headline-lg-mobile": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+        }
+      }}
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; min-height: 100dvh; }
+    .backdrop-blur-glass { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .markdown-content p { margin-bottom: 0.75rem; }
+    .markdown-content p:last-child { margin-bottom: 0; }
+    .markdown-content ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+    .markdown-content li { margin-bottom: 0.25rem; }
+    .markdown-content strong { font-weight: 600; color: inherit; }
+    .ai-gradient-text {
+      background: linear-gradient(135deg, #005bbf 0%, #315f9d 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .ai-gradient-bg { background: linear-gradient(135deg, #005bbf 0%, #315f9d 60%, #4f5f74 100%); }
+    @keyframes pulse-glow { 0%{opacity:0.7;transform:scale(0.95)} 100%{opacity:1;transform:scale(1.05);filter:drop-shadow(0 0 6px rgba(0,91,191,0.4))} }
+    .ai-sparkle { animation: pulse-glow 2s infinite alternate; }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation: fadeInUp 0.4s ease forwards; }
+    @keyframes typing-dot { 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }
+    .typing-dot { width:7px;height:7px;background:#005bbf;border-radius:50%;display:inline-block;animation:typing-dot 1.2s infinite; }
+    .typing-dot:nth-child(2){animation-delay:0.2s}
+    .typing-dot:nth-child(3){animation-delay:0.4s}
+    .result-card { transition: box-shadow 0.2s, transform 0.15s; }
+    .result-card:hover { box-shadow: 0 4px 20px rgba(0,91,191,0.1); transform: translateY(-1px); }
+    .drag-over { border-color: #005bbf !important; background: rgba(0,91,191,0.05) !important; }
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+    .skeleton {
+      background: linear-gradient(90deg, #e7e8e9 25%, #f3f4f5 50%, #e7e8e9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+    /* Mobile bottom nav safe area */
+    .pb-safe { padding-bottom: max(env(safe-area-inset-bottom, 0px), 0px); }
+  </style>
+</head>
+<body class="bg-background text-on-background h-screen flex flex-col overflow-hidden">
+
+<!-- TopAppBar (mobile only) -->
+<header class="bg-surface/80 backdrop-blur-glass sticky top-0 z-50 border-b border-outline-variant/30 shadow-sm flex items-center justify-between px-md h-16 md:hidden">
+  <div class="flex items-center gap-sm">
+    <div class="w-8 h-8 rounded-full ai-gradient-bg flex items-center justify-center">
+      <span class="material-symbols-outlined text-white text-lg ai-sparkle" style="font-variation-settings:'FILL' 1;font-size:18px;">manage_search</span>
+    </div>
+    <h1 class="font-semibold text-headline-lg-mobile text-on-surface tracking-tight" style="font-size:20px;">Archive Lens</h1>
+  </div>
+  <div class="flex items-center gap-1">
+    <button id="sync-btn" onclick="triggerSync()"
+      class="p-2 hover:bg-surface-variant/50 transition-colors rounded-full active:scale-95 duration-200"
+      title="Sync status">
+      <span class="material-symbols-outlined text-on-surface-variant" style="font-size:22px;">sync</span>
+    </button>
+    <div class="h-8 w-8 rounded-full bg-surface-container flex items-center justify-center border border-outline-variant/30">
+      <span class="material-symbols-outlined text-on-surface-variant" style="font-size:18px;">person</span>
+    </div>
+  </div>
+</header>
+
+<!-- Desktop sidebar (hidden on mobile) -->
+<div class="hidden md:flex flex-row h-full">
+  <!-- Sidebar nav -->
+  <nav class="w-64 bg-surface-container-lowest border-r border-outline-variant/30 flex flex-col py-6 px-4 shrink-0">
+    <div class="flex items-center gap-3 mb-8 px-2">
+      <div class="w-10 h-10 rounded-full ai-gradient-bg flex items-center justify-center shadow-sm">
+        <span class="material-symbols-outlined text-white ai-sparkle" style="font-variation-settings:'FILL' 1;">manage_search</span>
+      </div>
+      <span class="font-bold text-on-surface text-lg tracking-tight">Archive Lens</span>
+    </div>
+    <a data-nav="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container font-medium mb-1 cursor-pointer">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">search</span> Search
+    </a>
+    <a data-nav="/history" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors mb-1 cursor-pointer">
+      <span class="material-symbols-outlined">history</span> History
+    </a>
+    <a data-nav="/chats" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors mb-1 cursor-pointer">
+      <span class="material-symbols-outlined">forum</span> Chats
+    </a>
+    <a data-nav="/media" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors mb-1 cursor-pointer">
+      <span class="material-symbols-outlined">perm_media</span> Media
+    </a>
+    <a data-nav="/settings" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer">
+      <span class="material-symbols-outlined">settings</span> Settings
+    </a>
+    <!-- Sync status -->
+    <div class="mt-auto pt-4 border-t border-outline-variant/30">
+      <div id="sidebar-sync" class="px-3 py-2 text-xs text-on-surface-variant">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm">cloud_sync</span>
+          <span id="sidebar-sync-text">Loading sync status…</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main content (desktop) -->
+  <main class="flex-1 flex flex-col overflow-hidden relative">
+    <!-- Desktop search area -->
+    <div class="flex-1 overflow-y-auto hide-scrollbar pb-32 px-xl" id="main-scroll">
+      <div id="empty-state" class="flex flex-col items-center justify-center min-h-[60vh]">
+        <div class="w-24 h-24 mb-6 rounded-full bg-surface-container-high flex items-center justify-center relative">
+          <div class="absolute inset-0 bg-primary/5 rounded-full animate-pulse"></div>
+          <span class="material-symbols-outlined text-primary ai-sparkle" style="font-size:48px;font-variation-settings:'FILL' 0;">manage_search</span>
+        </div>
+        <p class="text-body-lg text-on-surface-variant text-center max-w-xs">Ask anything about your WhatsApp history — messages, images, voice notes, and documents</p>
+        <div class="mt-8 flex gap-sm flex-wrap justify-center max-w-sm">
+          <button onclick="setQuery('Summarize the last 3 messages in short')" class="px-4 py-2 rounded-lg border border-outline-variant/50 text-on-surface-variant text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">summarize</span> Summarize last 3 messages
+          </button>
+          <button onclick="setQuery('restaurant plans this week')" class="px-4 py-2 rounded-lg border border-outline-variant/50 text-on-surface-variant text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">restaurant</span> Restaurant plans
+          </button>
+          <button onclick="setQuery('photos from last month')" class="px-4 py-2 rounded-lg border border-outline-variant/50 text-on-surface-variant text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">image</span> Recent photos
+          </button>
+          <button onclick="setQuery('flight tickets')" class="px-4 py-2 rounded-lg border border-outline-variant/50 text-on-surface-variant text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">flight</span> Flight tickets
+          </button>
+          <button onclick="setQuery('birthday party')" class="px-4 py-2 rounded-lg border border-outline-variant/50 text-on-surface-variant text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">celebration</span> Birthday party
+          </button>
+        </div>
+      </div>
+      <div id="results-area" class="hidden max-w-3xl mx-auto py-6 space-y-4"></div>
+    </div>
+
+    <!-- Desktop floating search bar -->
+    <div class="absolute bottom-0 left-0 right-0 px-xl pb-6 pt-4 bg-gradient-to-t from-background via-background/95 to-transparent pointer-events-none">
+      <div class="pointer-events-auto max-w-3xl mx-auto" id="desktop-search-container"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Mobile main content -->
+<main class="flex-1 overflow-y-auto hide-scrollbar pb-36 flex flex-col items-center w-full px-md md:hidden relative" id="mobile-main">
+  <div id="mobile-empty-state" class="flex-1 flex flex-col items-center justify-center w-full max-w-lg mt-6">
+    <div class="w-20 h-20 mb-5 rounded-full bg-surface-container-high flex items-center justify-center relative">
+      <div class="absolute inset-0 bg-primary/5 rounded-full animate-pulse"></div>
+      <span class="material-symbols-outlined text-primary ai-sparkle" style="font-size:40px;font-variation-settings:'FILL' 0;">manage_search</span>
+    </div>
+    <p class="text-body-lg text-on-surface-variant text-center max-w-[260px]">Search your text and media history</p>
+    <div class="mt-6 flex gap-sm flex-wrap justify-center max-w-[300px]">
+      <button onclick="setQuery('Summarize the last 3 messages in short')" class="px-3 py-1.5 rounded-lg border border-outline-variant/50 text-on-surface-variant text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm">summarize</span> Summarize last 3 messages
+      </button>
+      <button onclick="setQuery('restaurant plans this week')" class="px-3 py-1.5 rounded-lg border border-outline-variant/50 text-on-surface-variant text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm">restaurant</span> Restaurant plans
+      </button>
+      <button onclick="setQuery('photos from last month')" class="px-3 py-1.5 rounded-lg border border-outline-variant/50 text-on-surface-variant text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm">image</span> Recent photos
+      </button>
+      <button onclick="setQuery('flight tickets')" class="px-3 py-1.5 rounded-lg border border-outline-variant/50 text-on-surface-variant text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm">flight</span> Flight tickets
+      </button>
+    </div>
+  </div>
+  <div id="mobile-results-area" class="hidden w-full max-w-lg py-4 space-y-3"></div>
+</main>
+
+<!-- Floating Search Bar (mobile) -->
+<div class="fixed bottom-20 left-0 right-0 z-40 px-md md:hidden">
+  <div class="max-w-lg mx-auto" id="mobile-search-container"></div>
+</div>
+
+<!-- Bottom nav (mobile) -->
+<nav class="bg-surface/80 backdrop-blur-glass fixed bottom-0 w-full z-50 border-t border-outline-variant/20 shadow-lg flex justify-around items-center h-20 pb-safe md:hidden">
+  <a data-nav="/" class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1 active:scale-90 duration-150 cursor-pointer">
+    <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">search</span>
+    <span class="text-label-md mt-1 font-medium">Search</span>
+  </a>
+  <a data-nav="/history" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-150 px-4 py-1 cursor-pointer">
+    <span class="material-symbols-outlined">history</span>
+    <span class="text-label-md mt-1">History</span>
+  </a>
+  <a data-nav="/chats" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-150 px-4 py-1 cursor-pointer">
+    <span class="material-symbols-outlined">forum</span>
+    <span class="text-label-md mt-1">Chats</span>
+  </a>
+  <a data-nav="/media" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-150 px-4 py-1 cursor-pointer">
+    <span class="material-symbols-outlined">perm_media</span>
+    <span class="text-label-md mt-1">Media</span>
+  </a>
+  <a data-nav="/settings" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-150 px-4 py-1 cursor-pointer">
+    <span class="material-symbols-outlined">settings</span>
+    <span class="text-label-md mt-1">Settings</span>
+  </a>
+</nav>
+
+<!-- Image preview overlay -->
+<div id="image-preview-overlay" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-60 flex items-end justify-center p-4 md:items-center">
+  <div class="bg-surface-container-lowest rounded-2xl shadow-xl border border-outline-variant/30 p-4 w-full max-w-sm">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-body-lg font-semibold text-on-surface">Search by image</span>
+      <button onclick="clearImageUpload()" class="p-1 rounded-full hover:bg-surface-container text-on-surface-variant">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div id="image-preview-content" class="mb-4"></div>
+    <button id="image-search-btn" onclick="submitImageSearch()"
+      class="w-full bg-primary text-on-primary rounded-full py-3 font-semibold hover:bg-primary/90 active:scale-95 transition-all flex items-center justify-center gap-2">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">image_search</span>
+      Search this image
+    </button>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+<script>
+// ─── State ─────────────────────────────────────────────────────────────────
+let currentImageFile = null;
+let isSearching = false;
+
+// ─── Build search bar HTML (used in both mobile + desktop containers) ────
+function buildSearchBar(id) {
+  return `
+  <div class="bg-surface-container-lowest rounded-[24px] shadow-[0_4px_24px_rgba(0,0,0,0.1)] border border-outline-variant/20 p-2 flex items-center gap-2 relative">
+    <div class="absolute -top-6 left-6 flex items-center gap-1 bg-surface/90 backdrop-blur-sm px-2 py-0.5 rounded-t-lg border-t border-l border-r border-outline-variant/20">
+      <span class="material-symbols-outlined text-primary ai-sparkle" style="font-size:12px;font-variation-settings:'FILL' 1;">auto_awesome</span>
+      <span class="text-label-md text-primary tracking-wider uppercase" style="font-size:10px;">Gemini Powered</span>
+    </div>
+    <button onclick="openImageUpload()" class="p-3 text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors rounded-full flex-shrink-0" title="Search by image">
+      <span class="material-symbols-outlined">add_photo_alternate</span>
+    </button>
+    <input id="${id}" class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface text-body-lg placeholder:text-on-surface-variant/50 px-2 min-w-0"
+      placeholder="Ask Archive Lens…" type="text" autocomplete="off"
+      onkeypress="if(event.key==='Enter')triggerSearch()"/>
+    <div class="flex items-center gap-1 flex-shrink-0">
+      <button onclick="triggerSearch()" id="${id}-btn"
+        class="p-3 bg-primary text-on-primary rounded-full hover:bg-primary/90 transition-transform active:scale-95 shadow-sm">
+        <span class="material-symbols-outlined" id="${id}-btn-icon">arrow_upward</span>
+      </button>
+    </div>
+  </div>`;
+}
+
+// Render search bars in both containers
+document.getElementById('mobile-search-container').innerHTML = buildSearchBar('mobile-search-input');
+document.getElementById('desktop-search-container').innerHTML = buildSearchBar('desktop-search-input');
+
+// Sync inputs
+['mobile-search-input', 'desktop-search-input'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const other = id === 'mobile-search-input' ? 'desktop-search-input' : 'mobile-search-input';
+    const otherEl = document.getElementById(other);
+    if (otherEl) otherEl.value = el.value;
+  });
+});
+
+function getQuery() {
+  return (document.getElementById('mobile-search-input')?.value || document.getElementById('desktop-search-input')?.value || '').trim();
+}
+
+function setQuery(q) {
+  ['mobile-search-input', 'desktop-search-input'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = q;
+  });
+  document.getElementById('mobile-search-input')?.focus();
+  triggerSearch();
+}
+
+// ─── Search ─────────────────────────────────────────────────────────────────
+async function triggerSearch() {
+  if (isSearching) return;
+  const query = getQuery();
+  if (!query) return;
+  isSearching = true;
+  showLoadingState();
+  try {
+    const response = await api.postStream('/api/search/text', { query });
+    await processSearchStream(response, query);
+  } catch(e) {
+    showError('Search failed. Please try again.');
+  } finally {
+    isSearching = false;
+  }
+}
+
+async function processSearchStream(response, query) {
+  let results = [];
+  let answerText = '';
+  let resultsRendered = false;
+
+  for await (const event of readSSEStream(response)) {
+    if (event.type === 'results') {
+      results = event.results;
+      renderResults(results, query);
+      resultsRendered = true;
+    } else if (event.type === 'answer_chunk') {
+      answerText += event.chunk;
+      updateAnswerBubble(answerText);
+    } else if (event.type === 'done') {
+      finalizeAnswer();
+    }
+  }
+}
+
+function showLoadingState() {
+  // Hide empty states
+  document.getElementById('empty-state')?.classList.add('hidden');
+  document.getElementById('mobile-empty-state')?.classList.add('hidden');
+
+  const skeleton = `
+    <div class="fade-in space-y-4 max-w-3xl mx-auto py-4 w-full">
+      <!-- AI answer skeleton -->
+      <div class="rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-8 h-8 rounded-full ai-gradient-bg flex items-center justify-center">
+            <span class="material-symbols-outlined text-white ai-sparkle" style="font-size:16px;font-variation-settings:'FILL' 1;">auto_awesome</span>
+          </div>
+          <span class="font-semibold text-on-surface text-body-lg">Archive Lens is thinking…</span>
+          <div class="flex gap-1 ml-2">
+            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="skeleton h-4 w-full"></div>
+          <div class="skeleton h-4 w-4/5"></div>
+          <div class="skeleton h-4 w-3/5"></div>
+        </div>
+      </div>
+      <!-- Result skeletons -->
+      ${[1,2,3].map(() => `
+        <div class="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-4">
+          <div class="flex items-start gap-3">
+            <div class="skeleton w-8 h-8 rounded-full shrink-0"></div>
+            <div class="flex-1 space-y-2">
+              <div class="skeleton h-3 w-2/5"></div>
+              <div class="skeleton h-4 w-full"></div>
+              <div class="skeleton h-4 w-3/4"></div>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+
+  document.getElementById('results-area').innerHTML = skeleton;
+  document.getElementById('results-area').classList.remove('hidden');
+  document.getElementById('mobile-results-area').innerHTML = skeleton;
+  document.getElementById('mobile-results-area').classList.remove('hidden');
+}
+
+function renderResults(results, query) {
+  const answerHtml = `
+    <div id="ai-answer-card" class="fade-in rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5 p-5 shadow-sm">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-8 h-8 rounded-full ai-gradient-bg flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-white" style="font-size:16px;font-variation-settings:'FILL' 1;">auto_awesome</span>
+        </div>
+        <span class="font-semibold text-on-surface text-body-lg ai-gradient-text">Archive Lens</span>
+      </div>
+      <div id="ai-answer-text" class="text-on-surface text-body-lg leading-relaxed markdown-content"></div>
+      <div class="flex gap-1 mt-2" id="ai-typing-indicator">
+        <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+      </div>
+    </div>`;
+
+  const resultsHtml = results.length === 0
+    ? `<div class="fade-in text-center py-12 text-on-surface-variant"><span class="material-symbols-outlined text-4xl mb-2 block">search_off</span>No results found</div>`
+    : results.map(r => renderResultCard(r)).join('');
+
+  const separator = results.length ? `<div class="flex items-center gap-3 my-2"><div class="flex-1 h-px bg-outline-variant/30"></div><span class="text-label-md text-on-surface-variant">${results.length} source${results.length !== 1 ? 's' : ''}</span><div class="flex-1 h-px bg-outline-variant/30"></div></div>` : '';
+
+  const html = `<div class="space-y-3 fade-in">${answerHtml}${separator}${resultsHtml}</div>`;
+  document.getElementById('results-area').innerHTML = html;
+  document.getElementById('results-area').classList.remove('hidden');
+  document.getElementById('mobile-results-area').innerHTML = html;
+  document.getElementById('mobile-results-area').classList.remove('hidden');
+  document.getElementById('empty-state')?.classList.add('hidden');
+  document.getElementById('mobile-empty-state')?.classList.add('hidden');
+}
+
+function renderResultCard(r) {
+  const typeColors = { text: 'text-primary bg-primary/10', image: 'text-tertiary bg-tertiary/10', voice_note: 'text-secondary bg-secondary/10', document: 'text-on-surface-variant bg-surface-container' };
+  const typeColor = typeColors[r.type] || typeColors.text;
+  const scorePercent = Math.round((r.score || 0) * 100);
+  const contextHtml = (r.context || []).length
+    ? `<div class="mt-3 pt-3 border-t border-outline-variant/20 space-y-1.5">${(r.context || []).map(c => `<div class="text-body-sm text-on-surface-variant"><span class="font-medium text-on-surface">${escapeHtml(c.sender)}: </span>${escapeHtml(c.text)}</div>`).join('')}</div>`
+    : '';
+
+  let mediaHtml = '';
+  if (r.type === 'image' && r.media_url) {
+    mediaHtml = `
+      <div class="mt-3 overflow-hidden rounded-xl border border-outline-variant/30 max-w-sm bg-surface-container-low shadow-sm">
+        <img src="${escapeHtml(r.media_url)}" class="w-full h-auto max-h-60 object-cover hover:scale-[1.02] transition-transform duration-200" alt="Image result"/>
+      </div>`;
+  } else if ((r.type === 'voice_note' || r.type === 'audio') && r.media_url) {
+    mediaHtml = `
+      <div class="mt-3 p-3 bg-surface-container-low rounded-xl border border-outline-variant/20 flex items-center gap-3 max-w-sm">
+        <audio controls class="w-full h-8" src="${escapeHtml(r.media_url)}"></audio>
+      </div>`;
+  }
+
+  const typeIconHtml = typeIcon(r.type);
+  return `
+    <div class="result-card fade-in rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-4 cursor-pointer hover:border-primary/30">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full ${typeColor} flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base">${typeIconHtml}</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-col gap-1 mb-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                <span class="text-label-md text-on-surface-variant uppercase tracking-wider">User:</span>
+                <span class="font-semibold text-body-sm text-on-surface truncate">${escapeHtml(r.sender || 'Unknown')}</span>
+                <span class="text-outline text-label-md mx-1">·</span>
+                <span class="text-label-md text-on-surface-variant uppercase tracking-wider">Chat:</span>
+                <span class="font-semibold text-body-sm text-on-surface truncate">${escapeHtml(r.chat_name || '')}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-1.5 py-0.5 rounded text-label-md bg-surface-container text-on-surface-variant font-medium">${scorePercent}% Match</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 text-on-surface-variant text-label-md">
+              <span class="material-symbols-outlined" style="font-size:14px">calendar_today</span>
+              <span>${r.timestamp ? new Date(r.timestamp).toLocaleString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Unknown date'}</span>
+              <span class="mx-1">(${timeAgo(r.timestamp)})</span>
+            </div>
+          </div>
+          <div class="mt-2 p-3 bg-surface-container-low border border-outline-variant/20 rounded-lg">
+            <p class="text-body-sm text-on-surface leading-relaxed whitespace-pre-wrap">${escapeHtml(r.text || '')}</p>
+          </div>
+          ${mediaHtml}
+          ${contextHtml}
+        </div>
+      </div>
+    </div>`;
+}
+
+function updateAnswerBubble(text) {
+  const el = document.getElementById('ai-answer-text');
+  if (el) {
+    el.innerHTML = typeof marked !== 'undefined' ? marked.parse(text) : text;
+  }
+}
+
+function finalizeAnswer() {
+  const indicator = document.getElementById('ai-typing-indicator');
+  if (indicator) indicator.remove();
+}
+
+function showError(msg) {
+  const html = `<div class="fade-in rounded-xl border border-error/30 bg-red-50 p-4 text-error flex items-center gap-2"><span class="material-symbols-outlined">error</span>${escapeHtml(msg)}</div>`;
+  document.getElementById('results-area').innerHTML = html;
+  document.getElementById('mobile-results-area').innerHTML = html;
+}
+
+// ─── Image Upload ───────────────────────────────────────────────────────────
+function openImageUpload() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    currentImageFile = file;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      document.getElementById('image-preview-content').innerHTML = `
+        <img src="${ev.target.result}" class="w-full max-h-48 object-contain rounded-xl bg-surface-container" alt="Upload preview"/>
+        <p class="text-body-sm text-on-surface-variant mt-2 text-center">${escapeHtml(file.name)}</p>`;
+      document.getElementById('image-preview-overlay').classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+
+function clearImageUpload() {
+  currentImageFile = null;
+  document.getElementById('image-preview-overlay').classList.add('hidden');
+}
+
+async function submitImageSearch() {
+  if (!currentImageFile || isSearching) return;
+  clearImageUpload();
+  isSearching = true;
+  showLoadingState();
+  try {
+    const formData = new FormData();
+    formData.append('file', currentImageFile);
+    const response = await api.postForm('/api/search/image', formData);
+    await processSearchStream(response, '[Image search]');
+  } catch(e) {
+    showError('Image search failed. Please try again.');
+  } finally {
+    isSearching = false;
+    currentImageFile = null;
+  }
+}
+
+// ─── Sync status ───────────────────────────────────────────────────────────
+async function loadSyncStatus() {
+  try {
+    const data = await api.get('/api/sync/status');
+    const el = document.getElementById('sidebar-sync-text');
+    if (el && data.last_sync) {
+      el.textContent = `Last sync: ${timeAgo(data.last_sync)}`;
+    }
+  } catch(e) {}
+}
+
+async function triggerSync() {
+  const btn = document.getElementById('sync-btn');
+  if (btn) {
+    btn.querySelector('span').classList.add('animate-spin');
+    btn.disabled = true;
+  }
+  try {
+    await api.post('/api/sync/trigger', {});
+  } catch(e) {}
+  setTimeout(() => {
+    if (btn) { btn.querySelector('span').classList.remove('animate-spin'); btn.disabled = false; }
+  }, 2000);
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  loadSyncStatus();
+  // Handle incoming search query parameter if redirected from history
+  const urlParams = new URLSearchParams(window.location.search);
+  const queryParam = urlParams.get('q');
+  if (queryParam) {
+    setQuery(queryParam);
+  }
+});
+</script>
+</body>
+</html>

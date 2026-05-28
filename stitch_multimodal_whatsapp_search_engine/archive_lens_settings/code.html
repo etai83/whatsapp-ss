@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings - Archive Lens</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#ffffff",
+                        "surface-container": "#edeeef",
+                        "surface-tint": "#005bc0",
+                        "on-surface": "#191c1d",
+                        "on-tertiary-fixed-variant": "#38485c",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed": "#d5e3ff",
+                        "surface-container-low": "#f3f4f5",
+                        "on-secondary-fixed": "#001b3c",
+                        "tertiary-fixed-dim": "#b7c8e0",
+                        "primary-fixed": "#d8e2ff",
+                        "tertiary-fixed": "#d3e4fd",
+                        "inverse-surface": "#2e3132",
+                        "surface-container-high": "#e7e8e9",
+                        "on-tertiary-fixed": "#0b1d2f",
+                        "tertiary-container": "#68788e",
+                        "secondary": "#315f9d",
+                        "on-error-container": "#93000a",
+                        "surface-variant": "#e1e3e4",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-container": "#154986",
+                        "primary": "#005bbf",
+                        "on-primary-fixed-variant": "#004493",
+                        "surface-container-highest": "#e1e3e4",
+                        "tertiary": "#4f5f74",
+                        "outline-variant": "#c1c6d6",
+                        "primary-fixed-dim": "#adc7ff",
+                        "on-secondary": "#ffffff",
+                        "on-primary-container": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface-dim": "#d9dadb",
+                        "on-primary-fixed": "#001a41",
+                        "primary-container": "#1a73e8",
+                        "error": "#ba1a1a",
+                        "background": "#f8f9fa",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#414754",
+                        "on-secondary-fixed-variant": "#114784",
+                        "outline": "#727785",
+                        "secondary-fixed-dim": "#a8c8ff",
+                        "on-error": "#ffffff",
+                        "on-background": "#191c1d",
+                        "inverse-on-surface": "#f0f1f2",
+                        "surface-bright": "#f8f9fa",
+                        "surface": "#f8f9fa",
+                        "secondary-container": "#90bafe",
+                        "inverse-primary": "#adc7ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xl": "32px",
+                        "gutter": "16px",
+                        "sm": "8px",
+                        "unit": "4px",
+                        "lg": "24px",
+                        "container-max": "1280px",
+                        "xs": "4px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "label-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "title-md": ["Inter"],
+                        "code-sm": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "code-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c6d6;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #727785;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-lg antialiased flex flex-col min-h-screen pt-14 pb-20 md:pb-0">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-md shadow-sm transition-all duration-200 flex items-center justify-between px-gutter h-14 hidden md:flex">
+<div class="flex items-center gap-sm">
+<button class="text-on-surface-variant hover:bg-surface-variant/50 p-2 rounded-full transition-all duration-200 active:scale-95 flex items-center justify-center">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="font-title-md text-title-md text-primary font-bold">Archive Search</h1>
+</div>
+<nav class="flex gap-lg">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-xs">search</span>
+<span class="font-label-md text-label-md">Search</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-xs">history</span>
+<span class="font-label-md text-label-md">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-xs">perm_media</span>
+<span class="font-label-md text-label-md">Media</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-xs fill" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+</nav>
+<div class="flex items-center gap-sm">
+<button class="text-on-surface-variant hover:bg-surface-variant/50 p-2 rounded-full transition-all duration-200 active:scale-95 flex items-center justify-center">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Mobile TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-md shadow-sm transition-all duration-200 flex items-center justify-between px-gutter h-14 md:hidden">
+<button class="text-on-surface-variant hover:bg-surface-variant/50 p-2 rounded-full transition-all duration-200 active:scale-95 flex items-center justify-center">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="font-title-md text-title-md text-primary font-bold">Settings</h1>
+<div class="w-10"></div> <!-- Spacer for centering -->
+</header>
+<main class="flex-1 overflow-y-auto px-gutter py-lg md:max-w-container-max md:mx-auto w-full">
+<div class="max-w-3xl mx-auto space-y-xl">
+<!-- User Profile Section -->
+<section class="bg-surface-container-lowest rounded-xl p-lg shadow-sm border border-surface-variant flex items-center gap-lg">
+<img alt="User Avatar" class="w-20 h-20 rounded-full object-cover border-2 border-surface-variant" data-alt="A close-up, high-quality portrait photograph of a young professional in a modern, well-lit environment. The lighting is soft and natural, creating a friendly and approachable mood. The background is a clean, neutral out-of-focus office setting, aligning with a sophisticated, tech-forward aesthetic. The color palette is composed of natural skin tones with cool, light background hues." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZkkZz3cxNWLqzshuNfF0YpK21D5zym0SZuEPnXXo9skCUIAVrkDMXArN7izFDW1whrwkYsD7efmNyZTleZor8ZFfMO_7lVR26yTbm_MLSfuoLtTjJU06hkXLNkdyaLfJ-fMFTeQQFEOtM-HlaLbCiTglib9CU-E2yB8u96N2-AgDwSFhasSIP4ufYaIfgN1hAkECeRevBi_ArQfkRNj3KatrXNyK8w5-KIctwOqra4NH3yeo7oSiIZOveLc8SBayyQtGqjQOiNiU"/>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface font-semibold">Alex Chen</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-sm">alex.chen@example.com</p>
+<span class="inline-flex items-center gap-xs px-2 py-1 rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md font-medium">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+                        Power User
+                    </span>
+</div>
+</section>
+<!-- Settings Categories -->
+<!-- Account -->
+<section class="space-y-md">
+<h3 class="font-title-md text-title-md text-on-surface-variant px-sm">Account</h3>
+<div class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-variant overflow-hidden">
+<a class="flex items-center justify-between p-md hover:bg-surface-container-low transition-colors duration-150 group border-b border-surface-variant last:border-b-0" href="#">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant group-hover:bg-primary-fixed group-hover:text-on-primary-fixed transition-colors">
+<span class="material-symbols-outlined">person</span>
+</div>
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Personal Information</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</a>
+<a class="flex items-center justify-between p-md hover:bg-surface-container-low transition-colors duration-150 group border-b border-surface-variant last:border-b-0" href="#">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant group-hover:bg-primary-fixed group-hover:text-on-primary-fixed transition-colors">
+<span class="material-symbols-outlined">security</span>
+</div>
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Security &amp; Privacy</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</a>
+<a class="flex items-center justify-between p-md hover:bg-surface-container-low transition-colors duration-150 group border-b border-surface-variant last:border-b-0" href="#">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant group-hover:bg-primary-fixed group-hover:text-on-primary-fixed transition-colors">
+<span class="material-symbols-outlined">subscriptions</span>
+</div>
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Subscription Plan</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pro Tier - Renews Oct 12</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</a>
+</div>
+</section>
+<!-- Cloud Sync -->
+<section class="space-y-md">
+<h3 class="font-title-md text-title-md text-on-surface-variant px-sm">Cloud Sync</h3>
+<div class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-variant overflow-hidden">
+<div class="flex items-center justify-between p-md border-b border-surface-variant last:border-b-0 hover:bg-surface-container-low transition-colors duration-150">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">add_to_drive</span>
+</div>
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Google Drive Integration</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Synced 2 mins ago</p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="flex items-center justify-between p-md border-b border-surface-variant last:border-b-0 hover:bg-surface-container-low transition-colors duration-150">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">directory_sync</span>
+</div>
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Local Folder Sync</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Not configured</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Search Preferences -->
+<section class="space-y-md">
+<h3 class="font-title-md text-title-md text-on-surface-variant px-sm">Search Preferences</h3>
+<div class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-variant overflow-hidden">
+<a class="flex items-center justify-between p-md hover:bg-surface-container-low transition-colors duration-150 group border-b border-surface-variant last:border-b-0" href="#">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant group-hover:bg-primary-fixed group-hover:text-on-primary-fixed transition-colors">
+<span class="material-symbols-outlined">memory</span>
+</div>
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Embedding Model</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">v4-large (High Accuracy)</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</a>
+<div class="flex items-center justify-between p-md border-b border-surface-variant last:border-b-0 hover:bg-surface-container-low transition-colors duration-150">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">history_toggle_off</span>
+</div>
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Include Archive History</p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</section>
+<!-- Appearance -->
+<section class="space-y-md pb-lg">
+<h3 class="font-title-md text-title-md text-on-surface-variant px-sm">Appearance</h3>
+<div class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-variant overflow-hidden">
+<div class="flex items-center justify-between p-md border-b border-surface-variant last:border-b-0 hover:bg-surface-container-low transition-colors duration-150">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">dark_mode</span>
+</div>
+<div>
+<p class="font-body-lg text-body-lg text-on-surface">Dark Mode</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">System default</p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-md shadow-lg pb-safe md:hidden border-t-0">
+<div class="flex justify-around items-center py-2 px-4 h-16">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-5 py-1 transition-transform duration-200 active:scale-90 hover:text-primary dark:hover:text-primary-fixed-dim" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label-md text-label-md mt-1">Search</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-5 py-1 transition-transform duration-200 active:scale-90 hover:text-primary dark:hover:text-primary-fixed-dim" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-md text-label-md mt-1">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-5 py-1 transition-transform duration-200 active:scale-90 hover:text-primary dark:hover:text-primary-fixed-dim" href="#">
+<span class="material-symbols-outlined">perm_media</span>
+<span class="font-label-md text-label-md mt-1">Media</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-full px-5 py-1 transition-transform duration-200 active:scale-90 hover:text-primary dark:hover:text-primary-fixed-dim" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-label-md text-label-md mt-1">Settings</span>
+</a>
+</div>
+</nav>
+</body></html>

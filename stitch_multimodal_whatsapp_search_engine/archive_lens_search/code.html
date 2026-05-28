@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Archive Lens - Search</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#005bc0",
+                        "tertiary-container": "#68788e",
+                        "surface-variant": "#e1e3e4",
+                        "background": "#f8f9fa",
+                        "inverse-primary": "#adc7ff",
+                        "on-secondary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "on-background": "#191c1d",
+                        "tertiary-fixed-dim": "#b7c8e0",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#191c1d",
+                        "on-secondary-fixed": "#001b3c",
+                        "secondary-container": "#90bafe",
+                        "on-tertiary-fixed": "#0b1d2f",
+                        "on-secondary-container": "#154986",
+                        "on-tertiary-container": "#ffffff",
+                        "on-primary-fixed-variant": "#004493",
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#f8f9fa",
+                        "primary-fixed-dim": "#adc7ff",
+                        "surface-dim": "#d9dadb",
+                        "on-primary-fixed": "#001a41",
+                        "surface-container-high": "#e7e8e9",
+                        "on-primary-container": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "inverse-surface": "#2e3132",
+                        "surface-container": "#edeeef",
+                        "inverse-on-surface": "#f0f1f2",
+                        "surface-container-low": "#f3f4f5",
+                        "primary-fixed": "#d8e2ff",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-surface-variant": "#414754",
+                        "on-primary": "#ffffff",
+                        "primary": "#005bbf",
+                        "secondary-fixed-dim": "#a8c8ff",
+                        "tertiary": "#4f5f74",
+                        "surface": "#f8f9fa",
+                        "on-error": "#ffffff",
+                        "tertiary-fixed": "#d3e4fd",
+                        "on-tertiary-fixed-variant": "#38485c",
+                        "outline-variant": "#c1c6d6",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-container": "#1a73e8",
+                        "outline": "#727785",
+                        "on-secondary-fixed-variant": "#114784",
+                        "secondary": "#315f9d",
+                        "secondary-fixed": "#d5e3ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "md": "16px",
+                        "xs": "4px",
+                        "gutter": "16px",
+                        "xl": "32px",
+                        "container-max": "1280px",
+                        "sm": "8px",
+                        "lg": "24px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "body-sm": ["Inter"],
+                        "label-md": ["Inter"],
+                        "code-sm": ["jetbrainsMono"],
+                        "title-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "code-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .backdrop-blur-glass { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .ai-gradient-text {
+            background: linear-gradient(135deg, #005bbf 0%, #315f9d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .ai-sparkle {
+            animation: pulse-glow 2s infinite alternate;
+        }
+        
+        @keyframes pulse-glow {
+            0% { opacity: 0.7; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.05); text-shadow: 0 0 8px rgba(0, 91, 191, 0.4); }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-sm antialiased h-screen flex flex-col overflow-hidden">
+<!-- TopAppBar -->
+<header class="bg-surface/80 backdrop-blur-xl docked full-width top-0 sticky z-50 border-b border-outline-variant/30 shadow-sm flex items-center justify-between px-md h-16 w-full max-w-container-max mx-auto md:hidden">
+<div class="flex items-center gap-sm">
+<button class="p-2 hover:bg-surface-variant/50 transition-colors rounded-full active:scale-95 duration-200">
+<span class="material-symbols-outlined text-primary" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface tracking-tight">Archive Lens</h1>
+</div>
+<div class="flex items-center">
+<button class="h-8 w-8 rounded-full overflow-hidden hover:bg-surface-variant/50 transition-colors active:scale-95 duration-200 border border-outline-variant/30 flex items-center justify-center bg-surface-container">
+<span class="material-symbols-outlined text-on-surface-variant text-sm" data-icon="person">person</span>
+</button>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 overflow-y-auto hide-scrollbar pb-24 flex flex-col items-center w-full px-md md:px-lg max-w-container-max mx-auto relative">
+<!-- Search Results Feed (Initially empty, showing default state) -->
+<div class="flex-1 flex flex-col items-center justify-center w-full max-w-[800px] mt-xl" id="empty-state">
+<div class="w-24 h-24 mb-6 rounded-full bg-surface-container-high flex items-center justify-center relative">
+<div class="absolute inset-0 bg-primary/5 rounded-full animate-pulse"></div>
+<span class="material-symbols-outlined text-[48px] text-primary" data-icon="manage_search">manage_search</span>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface-variant text-center max-w-[250px]">Search across your text and media history</p>
+<div class="mt-8 flex gap-sm flex-wrap justify-center max-w-[300px]">
+<button class="px-4 py-2 rounded-lg border border-outline-variant/50 text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="image">image</span> Screenshots
+                 </button>
+<button class="px-4 py-2 rounded-lg border border-outline-variant/50 text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="chat">chat</span> Recent Chats
+                 </button>
+<button class="px-4 py-2 rounded-lg border border-outline-variant/50 text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="receipt">receipt</span> Receipts
+                 </button>
+</div>
+</div>
+<!-- Search Bar Container (Floating) -->
+<div class="w-full max-w-[800px] sticky bottom-24 z-40 mt-auto pt-md pb-md">
+<div class="bg-surface-container-lowest rounded-[24px] shadow-[0_4px_24px_rgba(0,0,0,0.08)] border border-outline-variant/20 p-2 flex items-center gap-2 relative">
+<!-- Gemini Powered Badge -->
+<div class="absolute -top-6 left-6 flex items-center gap-1 bg-surface/90 backdrop-blur-sm px-2 py-0.5 rounded-t-lg border-t border-l border-r border-outline-variant/20">
+<span class="material-symbols-outlined text-[12px] text-primary ai-sparkle" data-icon="auto_awesome" data-weight="fill">auto_awesome</span>
+<span class="font-label-md text-label-md text-[10px] text-primary tracking-wider uppercase">Gemini Powered</span>
+</div>
+<button class="p-3 text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors rounded-full flex-shrink-0">
+<span class="material-symbols-outlined" data-icon="add_photo_alternate">add_photo_alternate</span>
+</button>
+<input class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface font-body-lg text-body-lg placeholder:text-on-surface-variant/50 px-2 min-w-0" id="search-input" placeholder="Ask Archive Lens..." type="text"/>
+<div class="flex items-center gap-1 flex-shrink-0">
+<button class="p-3 text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors rounded-full">
+<span class="material-symbols-outlined" data-icon="mic">mic</span>
+</button>
+<button class="p-3 bg-primary text-on-primary rounded-full hover:bg-primary/90 transition-transform active:scale-95 shadow-sm" onclick="triggerSearch()">
+<span class="material-symbols-outlined" data-icon="arrow_upward">arrow_upward</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="bg-surface/80 backdrop-blur-xl fixed bottom-0 w-full z-50 border-t border-outline-variant/20 shadow-lg flex justify-around items-center h-20 pb-safe px-md w-full md:hidden">
+<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1 active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="search" data-weight="fill">search</span>
+<span class="font-label-md text-label-md mt-1">Search</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-150 px-4 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-md text-label-md mt-1">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-150 px-4 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="perm_media">perm_media</span>
+<span class="font-label-md text-label-md mt-1">Media</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-150 px-4 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-md text-label-md mt-1">Settings</span>
+</a>
+</nav>
+<script>
+        // Simple interaction script to simulate search
+        function triggerSearch() {
+            const input = document.getElementById('search-input');
+            const emptyState = document.getElementById('empty-state');
+            
+            if (input.value.trim() !== '') {
+                // In a real app, this would append results to the feed
+                // For this demo, we'll just log and clear
+                console.log('Searching for:', input.value);
+                input.value = '';
+                
+                // Add a visual flash to the button
+                const btn = document.querySelector('button[onclick="triggerSearch()"]');
+                btn.classList.add('bg-secondary');
+                setTimeout(() => btn.classList.remove('bg-secondary'), 200);
+            }
+        }
+
+        // Handle enter key in input
+        document.getElementById('search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                triggerSearch();
+            }
+        });
+    </script>
+</body></html>

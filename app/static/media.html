@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Archive Lens — Media</title>
+  <meta name="description" content="Browse all images, voice notes, and documents from your WhatsApp history."/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: {
+          "primary": "#005bbf", "on-primary": "#ffffff",
+          "primary-container": "#1a73e8", "on-primary-container": "#ffffff",
+          "secondary": "#315f9d", "on-secondary": "#ffffff",
+          "secondary-container": "#90bafe", "on-secondary-container": "#154986",
+          "tertiary": "#4f5f74",
+          "surface": "#f8f9fa", "on-surface": "#191c1d",
+          "surface-container-lowest": "#ffffff",
+          "surface-container-low": "#f3f4f5",
+          "surface-container": "#edeeef",
+          "surface-container-high": "#e7e8e9",
+          "on-surface-variant": "#414754",
+          "outline-variant": "#c1c6d6", "outline": "#727785",
+          "background": "#f8f9fa",
+          "error-container": "#ffdad6", "on-error-container": "#93000a",
+        },
+        fontSize: {
+          "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "500" }],
+          "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+          "title-md": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+        }
+      }}
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; min-height: 100dvh; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pb-safe { padding-bottom: max(env(safe-area-inset-bottom,0px),0px); }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation: fadeInUp 0.35s ease forwards; }
+    .media-item { transition: transform 0.15s, box-shadow 0.2s; }
+    .media-item:hover { transform: scale(1.01); box-shadow: 0 4px 16px rgba(0,91,191,0.12); }
+    .ai-gradient-bg { background: linear-gradient(135deg, #005bbf 0%, #315f9d 60%, #4f5f74 100%); }
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+    .skeleton { background: linear-gradient(90deg, #e7e8e9 25%, #f3f4f5 50%, #e7e8e9 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen pb-24 md:pb-8">
+
+<div class="md:flex md:h-screen">
+  <!-- Desktop sidebar -->
+  <nav class="hidden md:flex w-64 bg-surface-container-lowest border-r border-outline-variant/30 flex-col py-6 px-4 shrink-0">
+    <div class="flex items-center gap-3 mb-8 px-2">
+      <div class="w-10 h-10 rounded-full ai-gradient-bg flex items-center justify-center shadow-sm">
+        <span class="material-symbols-outlined text-white" style="font-variation-settings:'FILL' 1;">manage_search</span>
+      </div>
+      <span class="font-bold text-on-surface text-lg">Archive Lens</span>
+    </div>
+    <a data-nav="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors mb-1 cursor-pointer">
+      <span class="material-symbols-outlined">search</span> Search
+    </a>
+    <a data-nav="/history" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors mb-1 cursor-pointer">
+      <span class="material-symbols-outlined">history</span> History
+    </a>
+    <a data-nav="/chats" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors mb-1 cursor-pointer">
+      <span class="material-symbols-outlined">forum</span> Chats
+    </a>
+    <a data-nav="/media" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container font-medium mb-1 cursor-pointer">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">perm_media</span> Media
+    </a>
+    <a data-nav="/settings" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer">
+      <span class="material-symbols-outlined">settings</span> Settings
+    </a>
+  </nav>
+
+  <!-- Main -->
+  <div class="flex-1 md:overflow-y-auto hide-scrollbar">
+    <!-- TopAppBar -->
+    <header class="sticky top-0 w-full z-50 bg-surface/80 backdrop-blur-md shadow-sm">
+      <div class="flex items-center justify-between px-4 h-14 max-w-7xl mx-auto">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full ai-gradient-bg flex items-center justify-center md:hidden">
+            <span class="material-symbols-outlined text-white" style="font-size:18px;font-variation-settings:'FILL' 1;">manage_search</span>
+          </div>
+          <h1 class="font-semibold text-on-surface" style="font-size:20px;">Media</h1>
+        </div>
+        <div id="total-count" class="text-label-md text-on-surface-variant"></div>
+      </div>
+      <!-- Filter chips -->
+      <div class="flex gap-2 px-4 pb-3 overflow-x-auto no-scrollbar">
+        <button onclick="setFilter('all')" id="chip-all"
+          class="chip-btn whitespace-nowrap px-4 py-1.5 rounded-full text-label-md bg-primary-container text-on-primary-container shadow-sm transition-colors font-medium">
+          All
+        </button>
+        <button onclick="setFilter('image')" id="chip-image"
+          class="chip-btn whitespace-nowrap px-4 py-1.5 rounded-full text-label-md border border-outline-variant text-on-surface-variant hover:bg-surface-container/50 transition-colors">
+          📷 Images
+        </button>
+        <button onclick="setFilter('voice_note')" id="chip-voice_note"
+          class="chip-btn whitespace-nowrap px-4 py-1.5 rounded-full text-label-md border border-outline-variant text-on-surface-variant hover:bg-surface-container/50 transition-colors">
+          🎤 Voice notes
+        </button>
+        <button onclick="setFilter('document')" id="chip-document"
+          class="chip-btn whitespace-nowrap px-4 py-1.5 rounded-full text-label-md border border-outline-variant text-on-surface-variant hover:bg-surface-container/50 transition-colors">
+          📄 Documents
+        </button>
+      </div>
+    </header>
+
+    <main class="px-4 md:px-6 py-4 max-w-7xl mx-auto">
+      <div id="media-container">
+        <!-- skeleton -->
+        <div class="columns-2 md:columns-3 lg:columns-4 gap-3 space-y-3">
+          ${Array(8).fill('<div class="break-inside-avoid skeleton h-40 w-full mb-3 rounded-xl"></div>').join('')}
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile bottom nav -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 pb-safe bg-surface/80 backdrop-blur-md shadow-lg border-t border-outline-variant/20">
+  <div class="flex justify-around items-center py-2 px-4 h-16">
+    <a data-nav="/" class="flex flex-col items-center text-on-surface-variant px-5 py-1 hover:text-primary cursor-pointer">
+      <span class="material-symbols-outlined">search</span><span class="text-label-md mt-1">Search</span>
+    </a>
+    <a data-nav="/history" class="flex flex-col items-center text-on-surface-variant px-5 py-1 hover:text-primary cursor-pointer">
+      <span class="material-symbols-outlined">history</span><span class="text-label-md mt-1">History</span>
+    </a>
+    <a data-nav="/chats" class="flex flex-col items-center text-on-surface-variant px-5 py-1 hover:text-primary cursor-pointer">
+      <span class="material-symbols-outlined">forum</span><span class="text-label-md mt-1">Chats</span>
+    </a>
+    <a data-nav="/media" class="flex flex-col items-center bg-secondary-container text-on-secondary-container rounded-full px-5 py-1 cursor-pointer">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">perm_media</span><span class="text-label-md mt-1">Media</span>
+    </a>
+    <a data-nav="/settings" class="flex flex-col items-center text-on-surface-variant px-5 py-1 hover:text-primary cursor-pointer">
+      <span class="material-symbols-outlined">settings</span><span class="text-label-md mt-1">Settings</span>
+    </a>
+  </div>
+</nav>
+
+<script src="/static/js/app.js"></script>
+<script>
+let allMedia = [];
+let currentFilter = 'all';
+
+async function loadMedia() {
+  try {
+    const data = await api.get('/api/media?limit=200');
+    allMedia = data.media || [];
+    document.getElementById('total-count').textContent = `${allMedia.length} item${allMedia.length !== 1 ? 's' : ''}`;
+    renderMedia(allMedia);
+  } catch(e) {
+    document.getElementById('media-container').innerHTML = `<div class="text-center py-12 text-on-surface-variant"><span class="material-symbols-outlined text-4xl block mb-2">error</span>Failed to load media</div>`;
+  }
+}
+
+function setFilter(type) {
+  currentFilter = type;
+  document.querySelectorAll('.chip-btn').forEach(b => {
+    b.classList.remove('bg-primary-container', 'text-on-primary-container', 'shadow-sm', 'font-medium');
+    b.classList.add('border', 'border-outline-variant', 'text-on-surface-variant');
+  });
+  const active = document.getElementById('chip-' + type);
+  if (active) {
+    active.classList.add('bg-primary-container', 'text-on-primary-container', 'shadow-sm', 'font-medium');
+    active.classList.remove('border', 'border-outline-variant', 'text-on-surface-variant');
+  }
+  const filtered = type === 'all' ? allMedia : allMedia.filter(m => m.type === type);
+  document.getElementById('total-count').textContent = `${filtered.length} item${filtered.length !== 1 ? 's' : ''}`;
+  renderMedia(filtered);
+}
+
+function renderMedia(items) {
+  const container = document.getElementById('media-container');
+  if (!items.length) {
+    container.innerHTML = `<div class="text-center py-20 text-on-surface-variant"><div class="w-20 h-20 rounded-full bg-surface-container-high flex items-center justify-center mx-auto mb-4"><span class="material-symbols-outlined" style="font-size:36px;">perm_media</span></div><p class="text-body-lg mb-1">No media yet</p><p class="text-body-sm">Media will appear here after your first sync</p></div>`;
+    return;
+  }
+
+  // Group by month
+  const groups = {};
+  items.forEach(m => {
+    const d = new Date(m.timestamp);
+    const key = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(m);
+  });
+
+  container.innerHTML = Object.entries(groups).map(([month, groupItems]) => `
+    <section class="mb-8 fade-in">
+      <h2 class="text-title-md text-on-surface mb-4 font-semibold pl-1">${escapeHtml(month)}</h2>
+      <div class="columns-2 md:columns-3 lg:columns-4 gap-3 space-y-3">
+        ${groupItems.map(m => renderMediaItem(m)).join('')}
+      </div>
+    </section>`).join('');
+}
+
+function renderMediaItem(m) {
+  if (m.type === 'image') {
+    return `
+      <div class="break-inside-avoid media-item relative group rounded-xl overflow-hidden border border-surface-container-high bg-surface-container-lowest shadow-sm cursor-pointer mb-3">
+        <div class="w-full bg-surface-container flex items-center justify-center" style="min-height:120px;">
+          ${m.thumbnail_url
+            ? `<img src="${escapeHtml(m.thumbnail_url)}" alt="${escapeHtml(m.filename)}" class="w-full h-auto object-cover"/>`
+            : `<div class="w-full flex flex-col items-center justify-center py-8 text-on-surface-variant"><span class="material-symbols-outlined" style="font-size:40px;">image</span></div>`}
+        </div>
+        <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+          <div class="text-white text-label-md truncate">${escapeHtml(m.sender || '')} · ${escapeHtml(m.chat_name || '')}</div>
+          <div class="text-white/70 text-label-md">${timeAgo(m.timestamp)}</div>
+        </div>
+      </div>`;
+  }
+  if (m.type === 'voice_note') {
+    return `
+      <div class="break-inside-avoid media-item rounded-xl border border-surface-container-high bg-surface-container-lowest shadow-sm p-4 cursor-pointer mb-3 flex flex-col items-center justify-center min-h-[120px]">
+        <div class="w-14 h-14 rounded-full bg-secondary-container flex items-center justify-center mb-2">
+          <span class="material-symbols-outlined text-on-secondary-container" style="font-size:28px;">mic</span>
+        </div>
+        <div class="text-body-sm text-on-surface text-center line-clamp-1 font-medium">${escapeHtml(m.filename)}</div>
+        <div class="text-label-md text-on-surface-variant mt-1">${formatFileSize(m.size_bytes)}</div>
+        <div class="text-label-md text-on-surface-variant mt-0.5">${escapeHtml(m.sender || '')} · ${timeAgo(m.timestamp)}</div>
+      </div>`;
+  }
+  if (m.type === 'document') {
+    const ext = m.filename.split('.').pop().toUpperCase();
+    const colors = { PDF: 'bg-red-100 text-red-700', DOCX: 'bg-blue-100 text-blue-700', XLSX: 'bg-green-100 text-green-700' };
+    const color = colors[ext] || 'bg-surface-container text-on-surface-variant';
+    return `
+      <div class="break-inside-avoid media-item rounded-xl border border-surface-container-high bg-surface-container-lowest shadow-sm p-4 cursor-pointer mb-3 flex flex-col items-center justify-center min-h-[140px]">
+        <div class="w-14 h-14 rounded-xl ${color} flex items-center justify-center mb-2">
+          <span class="material-symbols-outlined" style="font-size:28px;">description</span>
+        </div>
+        <div class="text-body-sm text-on-surface text-center line-clamp-2 font-medium">${escapeHtml(m.filename)}</div>
+        <div class="text-label-md text-on-surface-variant mt-1">${formatFileSize(m.size_bytes)}</div>
+        <div class="text-label-md text-on-surface-variant">${escapeHtml(m.sender || '')} · ${timeAgo(m.timestamp)}</div>
+      </div>`;
+  }
+  return '';
+}
+
+document.addEventListener('DOMContentLoaded', loadMedia);
+</script>
+</body>
+</html>

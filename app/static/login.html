@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Archive Lens — Login</title>
+  <meta name="description" content="Sign in to Archive Lens — your personal WhatsApp semantic search engine."/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: {
+          "primary": "#005bbf", "on-primary": "#ffffff",
+          "primary-container": "#1a73e8", "on-primary-container": "#ffffff",
+          "secondary-container": "#90bafe", "on-secondary-container": "#154986",
+          "surface": "#f8f9fa", "on-surface": "#191c1d",
+          "surface-container-lowest": "#ffffff",
+          "surface-container": "#edeeef", "surface-container-high": "#e7e8e9",
+          "on-surface-variant": "#414754",
+          "outline-variant": "#c1c6d6", "outline": "#727785",
+          "error": "#ba1a1a", "on-error": "#ffffff",
+        },
+        fontFamily: { "inter": ["Inter"] },
+      }}
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .ai-gradient { background: linear-gradient(135deg, #005bbf 0%, #315f9d 50%, #4f5f74 100%); }
+    .pin-digit {
+      width: 56px; height: 68px;
+      border: 2px solid #c1c6d6; border-radius: 12px;
+      font-size: 28px; font-weight: 700; text-align: center;
+      background: white; color: #191c1d;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .pin-digit:focus { border-color: #005bbf; box-shadow: 0 0 0 3px rgba(0,91,191,0.15); }
+    .pin-digit.filled { border-color: #005bbf; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+    .shake { animation: shake 0.4s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .fade-in { animation: fadeIn 0.5s ease forwards; }
+    @keyframes pulse-glow { 0%{opacity:0.7;transform:scale(0.95)} 100%{opacity:1;transform:scale(1.05)} }
+    .ai-sparkle { animation: pulse-glow 2s infinite alternate; }
+  </style>
+</head>
+<body class="min-h-screen bg-surface flex flex-col items-center justify-center px-4">
+  <div class="w-full max-w-sm fade-in">
+    <!-- Logo + Brand -->
+    <div class="flex flex-col items-center mb-10">
+      <div class="w-20 h-20 rounded-full ai-gradient flex items-center justify-center mb-4 shadow-lg">
+        <span class="material-symbols-outlined text-white text-4xl ai-sparkle"
+              style="font-variation-settings:'FILL' 1;">manage_search</span>
+      </div>
+      <h1 class="text-2xl font-bold text-on-surface tracking-tight">Archive Lens</h1>
+      <p class="text-sm text-on-surface-variant mt-1">Your WhatsApp memory, searchable</p>
+    </div>
+
+    <!-- PIN card -->
+    <div class="bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/30 p-8">
+      <h2 class="text-lg font-semibold text-on-surface mb-1 text-center">Enter your PIN</h2>
+      <p class="text-sm text-on-surface-variant text-center mb-8">Access your personal search history</p>
+
+      <!-- PIN Input row -->
+      <div class="flex justify-center gap-3 mb-8" id="pin-row">
+        <input class="pin-digit" type="password" maxlength="1" id="p0" autocomplete="off" inputmode="numeric"/>
+        <input class="pin-digit" type="password" maxlength="1" id="p1" autocomplete="off" inputmode="numeric"/>
+        <input class="pin-digit" type="password" maxlength="1" id="p2" autocomplete="off" inputmode="numeric"/>
+        <input class="pin-digit" type="password" maxlength="1" id="p3" autocomplete="off" inputmode="numeric"/>
+      </div>
+
+      <!-- Error message -->
+      <p class="text-sm text-red-600 text-center mb-4 h-5" id="error-msg"></p>
+
+      <!-- Login button -->
+      <button id="login-btn"
+        class="w-full bg-primary text-on-primary rounded-full py-3 font-semibold text-base
+               hover:bg-primary/90 active:scale-95 transition-all duration-150 shadow-sm
+               disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        onclick="submitPIN()">
+        <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1;">lock_open</span>
+        Unlock
+      </button>
+
+      <!-- Demo mode notice -->
+      <div id="demo-notice" class="hidden mt-6 p-3 bg-primary-container/20 rounded-xl border border-primary/20 text-center">
+        <span class="material-symbols-outlined text-primary text-sm align-middle">info</span>
+        <span class="text-sm text-primary font-medium"> Demo mode active</span>
+        <p class="text-xs text-on-surface-variant mt-1">Any PIN works. No data is stored.</p>
+      </div>
+    </div>
+
+    <!-- Set PIN link -->
+    <p class="text-center text-sm text-on-surface-variant mt-6">
+      First time? <a href="#" onclick="showSetPIN()" class="text-primary font-medium hover:underline">Set your PIN</a>
+    </p>
+  </div>
+
+  <!-- Set PIN modal -->
+  <div id="set-pin-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-surface-container-lowest rounded-2xl shadow-xl border border-outline-variant/30 p-8 w-full max-w-sm">
+      <h2 class="text-lg font-semibold text-on-surface mb-2 text-center">Create your PIN</h2>
+      <p class="text-sm text-on-surface-variant text-center mb-6">Choose a PIN to protect your Archive Lens</p>
+      <input type="password" id="new-pin" placeholder="Enter new PIN (min 4 chars)"
+        class="w-full border border-outline-variant rounded-xl px-4 py-3 text-on-surface font-medium text-lg tracking-widest
+               focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary mb-3"/>
+      <button onclick="saveNewPIN()"
+        class="w-full bg-primary text-on-primary rounded-full py-3 font-semibold hover:bg-primary/90 active:scale-95 transition-all mb-2">
+        Save PIN
+      </button>
+      <button onclick="document.getElementById('set-pin-modal').classList.add('hidden')"
+        class="w-full text-on-surface-variant py-2 text-sm hover:text-on-surface transition-colors">
+        Cancel
+      </button>
+      <p id="set-pin-error" class="text-sm text-red-600 text-center mt-2 h-4"></p>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+  <script>
+    // Check if demo mode
+    fetch('/api/auth/status').then(r => r.json()).then(data => {
+      if (data.demo_mode) {
+        document.getElementById('demo-notice').classList.remove('hidden');
+      }
+      if (data.authenticated) {
+        window.location.href = '/';
+      }
+    }).catch(() => {});
+
+    // PIN navigation
+    const digits = ['p0','p1','p2','p3'].map(id => document.getElementById(id));
+    digits.forEach((el, i) => {
+      el.addEventListener('input', e => {
+        el.classList.toggle('filled', !!el.value);
+        if (el.value && i < 3) digits[i+1].focus();
+        if (!el.value && i > 0) digits[i-1].focus();
+      });
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && !el.value && i > 0) {
+          digits[i-1].value = '';
+          digits[i-1].classList.remove('filled');
+          digits[i-1].focus();
+        }
+        if (e.key === 'Enter') submitPIN();
+      });
+    });
+    digits[0].focus();
+
+    async function submitPIN() {
+      const pin = digits.map(d => d.value).join('');
+      if (pin.length < 4) { showError('Please enter all 4 digits'); return; }
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-xl">progress_activity</span> Checking…';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ pin }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          window.location.href = '/';
+        } else {
+          showError('Incorrect PIN. Try again.');
+          shakeRow();
+          clearPIN();
+        }
+      } catch(e) {
+        showError('Connection error. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-symbols-outlined text-xl" style="font-variation-settings:\'FILL\' 1;">lock_open</span> Unlock';
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg;
+      setTimeout(() => el.textContent = '', 3000);
+    }
+
+    function shakeRow() {
+      const row = document.getElementById('pin-row');
+      row.classList.add('shake');
+      setTimeout(() => row.classList.remove('shake'), 400);
+    }
+
+    function clearPIN() {
+      digits.forEach(d => { d.value = ''; d.classList.remove('filled'); });
+      digits[0].focus();
+    }
+
+    function showSetPIN() {
+      document.getElementById('set-pin-modal').classList.remove('hidden');
+      document.getElementById('new-pin').focus();
+    }
+
+    async function saveNewPIN() {
+      const pin = document.getElementById('new-pin').value;
+      if (pin.length < 4) {
+        document.getElementById('set-pin-error').textContent = 'PIN must be at least 4 characters';
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/set-pin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('set-pin-modal').classList.add('hidden');
+          showError('');
+          document.getElementById('error-msg').textContent = '';
+          alert('PIN set! You can now log in.');
+        }
+      } catch(e) {
+        document.getElementById('set-pin-error').textContent = 'Error saving PIN';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -17,7 +17,7 @@ STATE_FILE = Path("./daemon_state.json")
 _sync_running = False
 
 
-async def run_sync_in_background(limit: Optional[int] = None) -> None:
+async def run_sync_in_background(limit: Optional[int] = None, ignore_hwm: bool = False) -> None:
     """Executes a full sync cycle in the background."""
     global _sync_running
     if _sync_running:
@@ -46,7 +46,7 @@ async def run_sync_in_background(limit: Optional[int] = None) -> None:
         else:
             # Run the real sync pipeline
             from daemon.main import run_sync_cycle
-            await run_sync_cycle(state, limit=sync_limit)
+            await run_sync_cycle(state, limit=sync_limit, ignore_hwm=ignore_hwm)
 
     except Exception as e:
         from loguru import logger
@@ -113,7 +113,8 @@ async def trigger_sync(
         return {"success": False, "message": "Sync is already running."}
 
     limit = payload.limit if payload else None
-    background_tasks.add_task(run_sync_in_background, limit=limit)
+    ignore_hwm = limit is not None
+    background_tasks.add_task(run_sync_in_background, limit=limit, ignore_hwm=ignore_hwm)
     return {"success": True, "message": "Sync started in background."}
 
 

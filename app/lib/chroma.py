@@ -88,3 +88,12 @@ def add_document(
 def get_stats() -> dict:
     collection = get_collection()
     return {"count": collection.count()}
+
+
+def document_exists(doc_id: str) -> bool:
+    collection = get_collection()
+    try:
+        res = collection.get(ids=[doc_id])
+        return len(res.get("ids", [])) > 0
+    except Exception:
+        return False

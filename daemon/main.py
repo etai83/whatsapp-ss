@@ -48,13 +48,13 @@ def setup_logging():
     logger.add("./daemon_sync.log", rotation="10 MB", retention="30 days", level="DEBUG")
 
 
-async def run_sync_cycle(state: SyncState, limit: int = None) -> None:
+async def run_sync_cycle(state: SyncState, limit: int = None, ignore_hwm: bool = False) -> None:
     """Execute one full sync cycle."""
     settings = get_settings()
     if limit is None:
         limit = settings.sync_limit
     logger.info("=" * 50)
-    logger.info(f"Starting sync cycle (message limit: {limit})")
+    logger.info(f"Starting sync cycle (message limit: {limit}, ignore_hwm: {ignore_hwm})")
     start = time.time()
     state.start_sync()
 
@@ -91,6 +91,8 @@ async def run_sync_cycle(state: SyncState, limit: int = None) -> None:
             import os
             env = os.environ.copy()
             env["SYNC_LIMIT"] = str(limit)
+            if ignore_hwm:
+                env["IGNORE_HWM"] = "true"
             proc = await asyncio.create_subprocess_exec(
                 "node", str(capture_script),
                 env=env,
@@ -138,7 +140,7 @@ async def run_sync_cycle(state: SyncState, limit: int = None) -> None:
                 
                 # Filter to messages after high-water mark
                 # Ensure HWM is timezone-aware for comparison with 'Z'-suffixed timestamps
-                hwm = state.high_water_mark
+                hwm = state.high_water_mark if not ignore_hwm else None
                 if hwm:
                     # Make HWM timezone-aware if it isn't already
                     if hwm.tzinfo is None:
@@ -257,8 +259,8 @@ async def run_sync_cycle(state: SyncState, limit: int = None) -> None:
     logger.info(f"Sync complete: {messages_processed} messages, {media_downloaded} media, {errors} errors in {duration:.1f}s")
 
 
-def run_sync_wrapper(state: SyncState, limit: int = None):
-    asyncio.run(run_sync_cycle(state, limit=limit))
+def run_sync_wrapper(state: SyncState, limit: int = None, ignore_hwm: bool = False):
+    asyncio.run(run_sync_cycle(state, limit=limit, ignore_hwm=ignore_hwm))
 
 
 def main():

@@ -224,5 +224,5 @@ def test_sync_trigger_endpoint_with_limit():
         assert data["success"] is True
         assert data["message"] == "Sync started in background."
         
-        # Verify the background task was scheduled with the correct limit
-        mock_run_background.assert_called_once_with(limit=500)
+        # Verify the background task was scheduled with the correct limit and ignore_hwm=True
+        mock_run_background.assert_called_once_with(limit=500, ignore_hwm=True)

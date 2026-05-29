@@ -4,6 +4,7 @@ from typing import AsyncIterator
 from .config import get_settings
 from . import chroma, gemini as gemini_client, llm
 from .demo_data import DEMO_AI_ANSWER, DEMO_SEARCH_RESULTS
+from .query_parser import parse_query, build_chroma_where
 
 
 def get_last_n_messages(n: int = 3, chat_filter: str | None = None) -> list[dict]:
@@ -158,8 +159,12 @@ async def search_text(
             return filtered_results, _demo_stream(filtered_answer)
         return DEMO_SEARCH_RESULTS, _demo_stream(DEMO_AI_ANSWER)
 
-    embedding = await gemini_client.embed_text(query)
-    where = {"chat_name": chat_name} if chat_name else None
+    # Parse query for temporal intent (e.g. "tonight", "yesterday", "הערב")
+    parsed = await parse_query(query)
+    search_query = parsed["cleaned_query"]
+    where = build_chroma_where(parsed, chat_name=chat_name)
+
+    embedding = await gemini_client.embed_text(search_query)
     results = await chroma.query(embedding, n_results=n_results, where=where)
     context_chunks = [r["text"] for r in results[:3]]
     answer_stream = llm.generate_answer_stream(context_chunks, query)

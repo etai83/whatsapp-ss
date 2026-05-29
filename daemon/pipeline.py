@@ -32,6 +32,11 @@ async def process_text_chunk(
     )
     ts = messages[0].get("timestamp", datetime.now().isoformat())
     doc_id = _doc_id(chat_name, str(ts), combined)
+    
+    # Check if already processed
+    if chroma.document_exists(doc_id):
+        logger.debug(f"Chunk {doc_id} already exists in ChromaDB. Skipping.")
+        return True
     try:
         embedding = await gemini_client.embed_text(combined)
         metadata = {
@@ -59,6 +64,10 @@ async def process_voice_note(
     timestamp: str,
 ) -> bool:
     """Transcribe voice note via Gemini, then embed transcript."""
+    doc_id = _doc_id(chat_name, timestamp, audio_path.name)
+    if chroma.document_exists(doc_id):
+        logger.debug(f"Voice note {audio_path.name} already exists in ChromaDB. Skipping.")
+        return True
     try:
         audio_bytes = audio_path.read_bytes()
         mime = "audio/ogg" if audio_path.suffix in (".ogg", ".opus") else "audio/mpeg"
@@ -66,7 +75,6 @@ async def process_voice_note(
         if not transcript:
             logger.warning(f"Empty transcript for {audio_path.name}")
             return False
-        doc_id = _doc_id(chat_name, timestamp, transcript)
         embedding = await gemini_client.embed_text(transcript)
         metadata = {
             "chat_name": chat_name,
@@ -98,12 +106,15 @@ async def process_image(
     caption: str = "",
 ) -> bool:
     """Embed an image via Gemini multimodal embedding."""
+    doc_id = _doc_id(chat_name, timestamp, image_path.name)
+    if chroma.document_exists(doc_id):
+        logger.debug(f"Image {image_path.name} already exists in ChromaDB. Skipping.")
+        return True
     try:
         image_bytes = image_path.read_bytes()
         ext_map = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
         mime = ext_map.get(image_path.suffix.lower(), "image/jpeg")
         embedding = await gemini_client.embed_image(image_bytes, mime)
-        doc_id = _doc_id(chat_name, timestamp, image_path.name)
         text = caption or f"[Image: {image_path.name}]"
         metadata = {
             "chat_name": chat_name,
@@ -134,6 +145,10 @@ async def process_document(
     timestamp: str,
 ) -> bool:
     """Extract text from a document and embed it in chunks."""
+    first_doc_id = _doc_id(chat_name, timestamp, doc_path.name, 0)
+    if chroma.document_exists(first_doc_id):
+        logger.debug(f"Document {doc_path.name} already exists in ChromaDB. Skipping.")
+        return True
     try:
         text = _extract_document_text(doc_path)
         if not text:

@@ -35,10 +35,13 @@ def _save_to_history(query: str, query_type: str, result_count: int, image_count
 async def search_text(request: Request, _: None = Depends(require_auth)):
     body = await request.json()
     query = body.get("query", "").strip()
+    chat_name = body.get("chat_name")
+    if chat_name:
+        chat_name = chat_name.strip()
     if not query:
         raise HTTPException(status_code=400, detail="Query cannot be empty")
 
-    results, answer_stream = await rag.search_text(query)
+    results, answer_stream = await rag.search_text(query, chat_name=chat_name)
     image_count = sum(1 for r in results if r.get("type") == "image")
 
     settings = get_settings()
@@ -59,11 +62,14 @@ async def search_text(request: Request, _: None = Depends(require_auth)):
 @router.post("/image")
 async def search_image(
     file: UploadFile = File(...),
+    chat_name: str | None = Form(None),
     _: None = Depends(require_auth),
 ):
     content = await file.read()
     mime_type = file.content_type or "image/jpeg"
-    results, answer_stream = await rag.search_image(content, mime_type)
+    if chat_name:
+        chat_name = chat_name.strip()
+    results, answer_stream = await rag.search_image(content, mime_type, chat_name=chat_name)
     image_count = sum(1 for r in results if r.get("type") == "image")
 
     async def stream():

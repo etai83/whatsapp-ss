@@ -224,5 +224,41 @@ def test_sync_trigger_endpoint_with_limit():
         assert data["success"] is True
         assert data["message"] == "Sync started in background."
         
-        # Verify the background task was scheduled with the correct limit
-        mock_run_background.assert_called_once_with(limit=500)
+        # Verify the background task was scheduled with the correct limit and ignore_hwm=True
+        mock_run_background.assert_called_once_with(limit=500, ignore_hwm=True)
+
+
+def test_search_with_chat_filter():
+    # Configure settings
+    test_settings = app_config.Settings(
+        DEMO_MODE=False,
+        SECRET_KEY="test_secret_key_for_signing_sessions_12345"
+    )
+    
+    with patch("app.lib.config.get_settings", return_value=test_settings), \
+         patch("app.lib.auth.get_settings", return_value=test_settings), \
+         patch("app.lib.rag.get_settings", return_value=test_settings), \
+         patch("app.lib.gemini.embed_text", new_callable=AsyncMock, return_value=[0.1]*768) as mock_embed, \
+         patch("app.lib.chroma.query", new_callable=AsyncMock, return_value=[]) as mock_chroma_query, \
+         patch("app.lib.llm.generate_answer_stream") as mock_generate_stream:
+         
+        async def mock_stream(*args, **kwargs):
+            yield "answer"
+        mock_generate_stream.return_value = mock_stream()
+
+        session_token = app_auth.create_session_token()
+        client = TestClient(app)
+        client.cookies.set("al_session", session_token)
+        
+        response = client.post("/api/search/text", json={"query": "hello", "chat_name": "Family Group"})
+        assert response.status_code == 200
+        
+        # Consume the streaming response
+        for _ in response.iter_lines():
+            pass
+            
+        # Verify chroma.query was called with the correct filter in where clause
+        mock_chroma_query.assert_called_once()
+        args, kwargs = mock_chroma_query.call_args
+        assert kwargs.get("where") == {"chat_name": "Family Group"}
+

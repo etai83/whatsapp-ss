@@ -17,7 +17,7 @@ STATE_FILE = Path("./daemon_state.json")
 _sync_running = False
 
 
-async def run_sync_in_background(limit: Optional[int] = None) -> None:
+async def run_sync_in_background(limit: Optional[int] = None, ignore_hwm: bool = False) -> None:
     """Executes a full sync cycle in the background."""
     global _sync_running
     if _sync_running:
@@ -46,7 +46,7 @@ async def run_sync_in_background(limit: Optional[int] = None) -> None:
         else:
             # Run the real sync pipeline
             from daemon.main import run_sync_cycle
-            await run_sync_cycle(state, limit=sync_limit)
+            await run_sync_cycle(state, limit=sync_limit, ignore_hwm=ignore_hwm)
 
     except Exception as e:
         from loguru import logger
@@ -113,7 +113,8 @@ async def trigger_sync(
         return {"success": False, "message": "Sync is already running."}
 
     limit = payload.limit if payload else None
-    background_tasks.add_task(run_sync_in_background, limit=limit)
+    ignore_hwm = limit is not None
+    background_tasks.add_task(run_sync_in_background, limit=limit, ignore_hwm=ignore_hwm)
     return {"success": True, "message": "Sync started in background."}
 
 
@@ -203,3 +204,177 @@ async def logout_whatsapp(_: None = Depends(require_auth)):
         from loguru import logger
         logger.error(f"Failed to clear WhatsApp session: {e}")
         return {"success": False, "message": f"Failed to clear session: {e}"}
+
+
+# ─── Manual Backup and Sync helpers/endpoints ───────────────────────────────────
+
+import zipfile
+import shutil
+from fastapi.responses import FileResponse
+from fastapi import BackgroundTasks
+import os
+
+def get_latest_export_file() -> tuple[Path | None, str | None]:
+    """Returns (path, filename) of the latest exported JSON file."""
+    exports_dir = Path("./exports")
+    if exports_dir.exists():
+        json_files = list(exports_dir.glob("whatsapp_export_*.json"))
+        if json_files:
+            latest = max(json_files, key=lambda f: f.stat().st_mtime)
+            return latest, latest.name
+    
+    # Fallback to the root whatsapp_export.json if no archived version exists
+    root_export = Path("./whatsapp_export.json")
+    if root_export.exists():
+        return root_export, root_export.name
+        
+    return None, None
+
+
+def get_dir_size(path: Path) -> int:
+    """Returns the size of a directory in bytes."""
+    if not path.exists():
+        return 0
+    return sum(f.stat().st_size for f in path.rglob('*') if f.is_file())
+
+
+def zip_directory(src_dir: Path, dest_zip: Path):
+    """Zips a directory recursively."""
+    with zipfile.ZipFile(dest_zip, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        for root, _, files in os.walk(src_dir):
+            for file in files:
+                file_path = Path(root) / file
+                arcname = file_path.relative_to(src_dir)
+                zip_file.write(file_path, arcname)
+
+
+def cleanup_temp_file(path: Path):
+    """Deletes a temporary file if it exists."""
+    try:
+        if path.exists():
+            path.unlink()
+    except Exception:
+        pass
+
+
+@router.get("/locations")
+async def get_locations(_: None = Depends(require_auth)):
+    """Get absolute paths and sizes of local files/folders."""
+    export_path, export_name = get_latest_export_file()
+    settings = get_settings()
+    chroma_path = Path(settings.chroma_db_path)
+    
+    export_data = {
+        "exists": False,
+        "path": None,
+        "filename": None,
+        "size_bytes": 0
+    }
+    if export_path and export_path.exists():
+        export_data = {
+            "exists": True,
+            "path": str(export_path.resolve()),
+            "filename": export_name,
+            "size_bytes": export_path.stat().st_size
+        }
+        
+    chroma_data = {
+        "exists": False,
+        "path": str(chroma_path.resolve()),
+        "size_bytes": 0
+    }
+    if chroma_path.exists():
+        chroma_data["exists"] = True
+        chroma_data["size_bytes"] = get_dir_size(chroma_path)
+        
+    return {
+        "export_json": export_data,
+        "chroma_db": chroma_data
+    }
+
+
+@router.get("/download/export")
+async def download_export(_: None = Depends(require_auth)):
+    """Download the latest export JSON file."""
+    path, filename = get_latest_export_file()
+    if not path or not path.exists():
+        raise HTTPException(status_code=404, detail="No export file found.")
+    return FileResponse(
+        path=path,
+        filename=filename,
+        media_type="application/json"
+    )
+
+
+@router.get("/download/indexes")
+async def download_indexes(background_tasks: BackgroundTasks, _: None = Depends(require_auth)):
+    """Zip ChromaDB and return it as a download."""
+    settings = get_settings()
+    chroma_path = Path(settings.chroma_db_path)
+    if not chroma_path.exists():
+        raise HTTPException(status_code=404, detail="ChromaDB index does not exist.")
+    
+    # Create temp zip file
+    temp_dir = Path("./scratch")
+    temp_dir.mkdir(exist_ok=True)
+    temp_zip = temp_dir / "chroma_db_download.zip"
+    
+    try:
+        zip_directory(chroma_path, temp_zip)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to zip ChromaDB: {e}")
+        
+    background_tasks.add_task(cleanup_temp_file, temp_zip)
+    return FileResponse(
+        path=temp_zip,
+        filename="chroma_db.zip",
+        media_type="application/zip"
+    )
+
+
+@router.post("/backup/export")
+async def backup_export_to_drive(_: None = Depends(require_auth)):
+    """Upload the latest export JSON file to Google Drive."""
+    settings = get_settings()
+    if settings.demo_mode:
+        return {"success": False, "message": "Google Drive upload is not supported in Demo mode."}
+    if not settings.google_drive_folder_id:
+        return {"success": False, "message": "Google Drive Folder ID is not configured."}
+        
+    path, filename = get_latest_export_file()
+    if not path or not path.exists():
+        return {"success": False, "message": "No export file found to upload."}
+        
+    from app.lib.drive import upload_file
+    success = upload_file(
+        local_path=path,
+        parent_folder_id=settings.google_drive_folder_id,
+        mime_type="application/json",
+        remote_filename=filename
+    )
+    if success:
+        return {"success": True, "message": f"Successfully uploaded {filename} to Google Drive."}
+    else:
+        return {"success": False, "message": "Failed to upload file to Google Drive. Check server logs."}
+
+
+@router.post("/backup/indexes")
+async def backup_indexes_to_drive(_: None = Depends(require_auth)):
+    """Upload the ChromaDB index to Google Drive."""
+    settings = get_settings()
+    if settings.demo_mode:
+        return {"success": False, "message": "Google Drive upload is not supported in Demo mode."}
+    if not settings.google_drive_folder_id:
+        return {"success": False, "message": "Google Drive Folder ID is not configured."}
+        
+    chroma_path = Path(settings.chroma_db_path)
+    if not chroma_path.exists():
+        return {"success": False, "message": "ChromaDB index does not exist."}
+        
+    from app.lib.drive import sync_chroma_to_drive
+    success = sync_chroma_to_drive()
+    if success:
+        return {"success": True, "message": "Successfully uploaded chroma_db.zip to Google Drive."}
+    else:
+        return {"success": False, "message": "Failed to upload ChromaDB index to Google Drive. Check server logs."}
+

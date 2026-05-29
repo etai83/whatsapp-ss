@@ -215,17 +215,21 @@ async function startExport() {
 
     // Load high water mark from daemon_state.json if it exists
     let highWaterMark = 0;
-    try {
-        const statePath = path.join(__dirname, '../daemon_state.json');
-        if (fs.existsSync(statePath)) {
-            const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
-            if (state.high_water_mark) {
-                highWaterMark = new Date(state.high_water_mark).getTime() / 1000;
-                console.log(`Using high-water mark: ${state.high_water_mark} (${highWaterMark})`);
+    if (process.env.IGNORE_HWM !== 'true') {
+        try {
+            const statePath = path.join(__dirname, '../daemon_state.json');
+            if (fs.existsSync(statePath)) {
+                const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+                if (state.high_water_mark) {
+                    highWaterMark = new Date(state.high_water_mark).getTime() / 1000;
+                    console.log(`Using high-water mark: ${state.high_water_mark} (${highWaterMark})`);
+                }
             }
+        } catch (e) {
+            console.warn('Warning: Failed to load daemon_state.json for high water mark:', e.message);
         }
-    } catch (e) {
-        console.warn('Warning: Failed to load daemon_state.json for high water mark:', e.message);
+    } else {
+        console.log('Ignoring high-water mark as requested.');
     }
 
     // Sort chats by timestamp descending (most recent first)

@@ -260,6 +260,62 @@
         </div>
       </section>
 
+      <!-- Manual Backups & Downloads -->
+      <section class="fade-in">
+        <h3 class="text-label-md text-on-surface-variant uppercase tracking-wider mb-3 px-1">Manual Backups & Downloads</h3>
+        <div class="settings-section divide-y divide-outline-variant/20">
+          <!-- WhatsApp Message Export Card -->
+          <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="material-symbols-outlined text-primary" style="font-size:20px;">description</span>
+                <span class="font-semibold text-on-surface">WhatsApp Messages JSON</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mb-2">The raw, structured data file containing exported chats and messages.</p>
+              <div class="bg-surface-container-low rounded-lg p-2 font-mono text-[11px] text-on-surface-variant break-all select-all flex items-center justify-between gap-2 border border-outline-variant/20">
+                <span id="export-file-path" class="truncate">Loading path...</span>
+                <span id="export-file-size" class="shrink-0 bg-surface-container-high px-1.5 py-0.5 rounded text-[10px] font-semibold">0 KB</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+              <a id="download-export-btn" href="/api/sync/download/export" download
+                class="flex items-center gap-1.5 border border-outline-variant text-on-surface-variant px-3 py-1.5 rounded-full text-label-md hover:bg-surface-container transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-sm">download</span> Download
+              </a>
+              <button onclick="backupExportToDrive()" id="backup-export-btn"
+                class="flex items-center gap-1.5 bg-primary text-on-primary px-3 py-1.5 rounded-full text-label-md hover:bg-primary/90 transition-colors disabled:opacity-50">
+                <span class="material-symbols-outlined text-sm">add_to_drive</span> Upload to Drive
+              </button>
+            </div>
+          </div>
+          
+          <!-- ChromaDB Vector Index Card -->
+          <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="material-symbols-outlined text-primary" style="font-size:20px;">database</span>
+                <span class="font-semibold text-on-surface">ChromaDB Vector Index</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mb-2">The semantic vector database containing message chunks, embeddings, and search metadata.</p>
+              <div class="bg-surface-container-low rounded-lg p-2 font-mono text-[11px] text-on-surface-variant break-all select-all flex items-center justify-between gap-2 border border-outline-variant/20">
+                <span id="chroma-dir-path" class="truncate">Loading path...</span>
+                <span id="chroma-dir-size" class="shrink-0 bg-surface-container-high px-1.5 py-0.5 rounded text-[10px] font-semibold">0 MB</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+              <a id="download-indexes-btn" href="/api/sync/download/indexes" download
+                class="flex items-center gap-1.5 border border-outline-variant text-on-surface-variant px-3 py-1.5 rounded-full text-label-md hover:bg-surface-container transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-sm">download_zip</span> Download ZIP
+              </a>
+              <button onclick="backupIndexesToDrive()" id="backup-indexes-btn"
+                class="flex items-center gap-1.5 bg-primary text-on-primary px-3 py-1.5 rounded-full text-label-md hover:bg-primary/90 transition-colors disabled:opacity-50">
+                <span class="material-symbols-outlined text-sm">add_to_drive</span> Upload to Drive
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Search Preferences -->
       <section class="fade-in">
         <h3 class="text-label-md text-on-surface-variant uppercase tracking-wider mb-3 px-1">Search Preferences</h3>
@@ -395,6 +451,8 @@ async function loadSettings() {
   } catch(e) {
     document.getElementById('sync-status-content').innerHTML = '<p class="text-body-sm text-on-surface-variant">Unable to load sync status</p>';
   }
+
+  loadLocations();
 }
 
 function applySettings(s) {
@@ -680,6 +738,88 @@ function showChangePIN() {
   }).then(r => r.json()).then(d => {
     if (d.success) alert('PIN updated successfully!');
   }).catch(() => alert('Error updating PIN'));
+}
+
+async function loadLocations() {
+  try {
+    const data = await api.get('/api/sync/locations');
+    
+    // Export file path/size
+    const exportPathEl = document.getElementById('export-file-path');
+    const exportSizeEl = document.getElementById('export-file-size');
+    const downloadExportBtn = document.getElementById('download-export-btn');
+    const backupExportBtn = document.getElementById('backup-export-btn');
+    
+    if (data.export_json.exists) {
+      exportPathEl.textContent = data.export_json.path;
+      exportSizeEl.textContent = formatFileSize(data.export_json.size_bytes);
+      downloadExportBtn.classList.remove('opacity-50', 'pointer-events-none');
+      backupExportBtn.disabled = false;
+    } else {
+      exportPathEl.textContent = 'No export file found';
+      exportSizeEl.textContent = '0 B';
+      downloadExportBtn.classList.add('opacity-50', 'pointer-events-none');
+      backupExportBtn.disabled = true;
+    }
+    
+    // Chroma DB dir path/size
+    const chromaPathEl = document.getElementById('chroma-dir-path');
+    const chromaSizeEl = document.getElementById('chroma-dir-size');
+    const downloadIndexesBtn = document.getElementById('download-indexes-btn');
+    const backupIndexesBtn = document.getElementById('backup-indexes-btn');
+    
+    if (data.chroma_db.exists) {
+      chromaPathEl.textContent = data.chroma_db.path;
+      chromaSizeEl.textContent = formatFileSize(data.chroma_db.size_bytes);
+      downloadIndexesBtn.classList.remove('opacity-50', 'pointer-events-none');
+      backupIndexesBtn.disabled = false;
+    } else {
+      chromaPathEl.textContent = data.chroma_db.path || 'No index directory found';
+      chromaSizeEl.textContent = '0 B';
+      downloadIndexesBtn.classList.add('opacity-50', 'pointer-events-none');
+      backupIndexesBtn.disabled = true;
+    }
+  } catch (e) {
+    console.error('Failed to load locations', e);
+  }
+}
+
+async function backupExportToDrive() {
+  const btn = document.getElementById('backup-export-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-sm">progress_activity</span> Uploading…';
+  try {
+    const res = await api.post('/api/sync/backup/export', {});
+    if (res.success) {
+      alert(res.message);
+    } else {
+      alert('Upload failed: ' + res.message);
+    }
+  } catch(e) {
+    alert('Upload failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined text-sm">add_to_drive</span> Upload to Drive';
+  }
+}
+
+async function backupIndexesToDrive() {
+  const btn = document.getElementById('backup-indexes-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-sm">progress_activity</span> Uploading…';
+  try {
+    const res = await api.post('/api/sync/backup/indexes', {});
+    if (res.success) {
+      alert(res.message);
+    } else {
+      alert('Upload failed: ' + res.message);
+    }
+  } catch(e) {
+    alert('Upload failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined text-sm">add_to_drive</span> Upload to Drive';
+  }
 }
 
 async function logout() {

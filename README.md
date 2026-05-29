@@ -2,6 +2,16 @@
 
 > Personal, secure multimodal search engine for your WhatsApp history.
 
+## Key Features
+
+* 🔍 **Multimodal Search**: Retrieve messages, voice notes, images, and documents using natural language queries.
+* 🕒 **Temporal Query Parser**: Automatically detects and extracts time references (e.g., "tonight", "yesterday", "אתמול", "הבוקר") using Gemini 2.5 Flash. It constructs precise ISO 8601 filters for ChromaDB and cleans the query for semantic vector search.
+* 🚀 **Smart Sync Pipeline**:
+  - **Duplicate Prevention**: Skips Gemini API transcription/embedding calls for chunks and media that are already cached/indexed in ChromaDB.
+  - **Historical Backfilling**: Easily run manual synchronization cycles with custom message count limits that bypass high-water marks.
+* 📋 **Copyable Search Context**: Quickly bundle and copy your search query along with the highest-ranking retrieved source documents as a formatted context block.
+* 💾 **Backup & Sync Management**: View sync statuses, download your local index files, or manually trigger Drive sync directly via the Settings dashboard.
+
 ## Quick Start
 
 ```bash

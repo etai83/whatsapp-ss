@@ -80,6 +80,8 @@
     }
     /* Mobile bottom nav safe area */
     .pb-safe { padding-bottom: max(env(safe-area-inset-bottom, 0px), 0px); }
+    /* Hide details summary marker */
+    summary::-webkit-details-marker { display: none; }
   </style>
 </head>
 <body class="bg-background text-on-background h-screen flex flex-col overflow-hidden">
@@ -256,6 +258,8 @@
 // ─── State ─────────────────────────────────────────────────────────────────
 let currentImageFile = null;
 let isSearching = false;
+let allChats = [];
+let selectedChatFilter = null;
 
 // ─── Build search bar HTML (used in both mobile + desktop containers) ────
 function buildSearchBar(id) {
@@ -268,6 +272,43 @@ function buildSearchBar(id) {
     <button onclick="openImageUpload()" class="p-3 text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors rounded-full flex-shrink-0" title="Search by image">
       <span class="material-symbols-outlined">add_photo_alternate</span>
     </button>
+    
+    <!-- Chat Filter Dropdown Menu Container -->
+    <div class="relative flex-shrink-0">
+      <button onclick="toggleChatDropdown(event, '${id}-dropdown')" id="${id}-filter-btn"
+        class="flex items-center gap-1.5 px-3 py-2 text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors rounded-full text-label-md" title="Filter by chat">
+        <span class="material-symbols-outlined text-lg">filter_list</span>
+        <span class="max-w-[100px] truncate" id="${id}-filter-label">All Chats</span>
+        <span class="material-symbols-outlined text-sm">expand_more</span>
+      </button>
+      
+      <!-- Dropdown Menu -->
+      <div id="${id}-dropdown" class="hidden absolute left-0 bottom-full mb-3 w-80 bg-surface-container-lowest/95 backdrop-blur-glass rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.15)] border border-outline-variant/30 z-55 flex flex-col max-h-96 pointer-events-auto transition-all duration-200 origin-bottom-left transform scale-95 opacity-0">
+        <!-- Dropdown search box -->
+        <div class="p-3 border-b border-outline-variant/20">
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3 text-outline text-lg">search</span>
+            <input type="text" id="${id}-dropdown-search" oninput="filterDropdownChats('${id}')" 
+              class="w-full bg-surface-container-low border border-outline-variant/20 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl pl-9 pr-4 py-2 text-body-sm text-on-surface placeholder:text-outline/60"
+              placeholder="Search chats..." autocomplete="off"/>
+          </div>
+        </div>
+        <!-- Scrollable chats list -->
+        <div id="${id}-dropdown-list" class="flex-1 overflow-y-auto max-h-64 divide-y divide-outline-variant/10 py-1 scrollbar-thin">
+          <div class="p-4 text-center text-xs text-on-surface-variant">Loading chats...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Filter Pill -->
+    <div id="${id}-pill" class="hidden flex items-center gap-1 bg-primary/10 text-primary border border-primary/20 rounded-full pl-3 pr-2 py-1 flex-shrink-0 text-body-sm font-medium">
+      <span class="material-symbols-outlined text-base" id="${id}-pill-icon">groups</span>
+      <span class="max-w-[100px] md:max-w-[160px] truncate" id="${id}-pill-text">Chat</span>
+      <button onclick="clearChatFilter('${id}')" class="p-0.5 hover:bg-primary/20 rounded-full flex items-center justify-center text-primary/70 hover:text-primary">
+        <span class="material-symbols-outlined text-sm">close</span>
+      </button>
+    </div>
+
     <input id="${id}" class="flex-1 bg-transparent border-none focus:ring-0 text-on-surface text-body-lg placeholder:text-on-surface-variant/50 px-2 min-w-0"
       placeholder="Ask Archive Lens…" type="text" autocomplete="off"
       onkeypress="if(event.key==='Enter')triggerSearch()"/>
@@ -283,6 +324,160 @@ function buildSearchBar(id) {
 // Render search bars in both containers
 document.getElementById('mobile-search-container').innerHTML = buildSearchBar('mobile-search-input');
 document.getElementById('desktop-search-container').innerHTML = buildSearchBar('desktop-search-input');
+
+// Dropdown Helper Functions
+async function fetchChats() {
+  try {
+    const data = await api.get('/api/chats');
+    allChats = data.chats || [];
+    renderDropdownLists();
+  } catch(e) {
+    console.error('Failed to load chats for filter', e);
+  }
+}
+
+function renderDropdownLists() {
+  ['mobile-search-input', 'desktop-search-input'].forEach(id => {
+    const listEl = document.getElementById(`${id}-dropdown-list`);
+    if (!listEl) return;
+    
+    let html = '';
+    
+    // Clear option
+    html += `
+      <button onclick="selectChatFilter('', '')" 
+        class="w-full text-left px-4 py-2.5 hover:bg-surface-container flex items-center gap-2.5 transition-colors text-body-sm text-on-surface-variant font-medium">
+        <span class="material-symbols-outlined text-outline">chat_bubble</span>
+        <span>All Chats (No filter)</span>
+      </button>
+    `;
+    
+    if (allChats.length === 0) {
+      html += `<div class="p-4 text-center text-xs text-on-surface-variant">No chats available</div>`;
+    } else {
+      allChats.forEach(chat => {
+        const icon = chat.type === 'group' ? 'groups' : 'person';
+        const typeLabel = chat.type === 'group' ? 'Group' : 'Individual';
+        html += `
+          <button onclick="selectChatFilter('${escapeHtml(chat.name)}', '${chat.type}')" 
+            class="w-full text-left px-4 py-2.5 hover:bg-surface-container flex items-center justify-between transition-colors text-body-sm group chat-item-row"
+            data-chat-name="${escapeHtml(chat.name).toLowerCase()}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">${icon}</span>
+              <div class="min-w-0">
+                <div class="font-medium text-on-surface truncate">${escapeHtml(chat.name)}</div>
+                <div class="text-[11px] text-outline truncate">${typeLabel}</div>
+              </div>
+            </div>
+            <span class="text-xs text-outline px-1.5 py-0.5 rounded bg-surface-container-high">${chat.message_count || 0} msgs</span>
+          </button>
+        `;
+      });
+    }
+    listEl.innerHTML = html;
+  });
+}
+
+function filterDropdownChats(id) {
+  const searchInput = document.getElementById(`${id}-dropdown-search`);
+  if (!searchInput) return;
+  const q = searchInput.value.toLowerCase().trim();
+  const listEl = document.getElementById(`${id}-dropdown-list`);
+  if (!listEl) return;
+  
+  const buttons = listEl.querySelectorAll('.chat-item-row');
+  buttons.forEach(btn => {
+    const name = btn.getAttribute('data-chat-name') || '';
+    if (name.includes(q)) {
+      btn.style.display = 'flex';
+    } else {
+      btn.style.display = 'none';
+    }
+  });
+}
+
+function toggleChatDropdown(event, dropdownId) {
+  event.stopPropagation();
+  const dropdown = document.getElementById(dropdownId);
+  if (!dropdown) return;
+  
+  const isHidden = dropdown.classList.contains('hidden');
+  
+  closeAllDropdowns();
+  
+  if (isHidden) {
+    dropdown.classList.remove('hidden');
+    setTimeout(() => {
+      dropdown.classList.remove('scale-95', 'opacity-0');
+      dropdown.classList.add('scale-100', 'opacity-100');
+    }, 10);
+    
+    const searchInputId = dropdownId.replace('-dropdown', '-dropdown-search');
+    document.getElementById(searchInputId)?.focus();
+  }
+}
+
+function closeAllDropdowns() {
+  ['mobile-search-input-dropdown', 'desktop-search-input-dropdown'].forEach(id => {
+    const dropdown = document.getElementById(id);
+    if (dropdown && !dropdown.classList.contains('hidden')) {
+      dropdown.classList.add('scale-95', 'opacity-0');
+      dropdown.classList.remove('scale-100', 'opacity-100');
+      setTimeout(() => {
+        dropdown.classList.add('hidden');
+      }, 200);
+    }
+  });
+}
+
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('[id$="-dropdown"]') && !event.target.closest('[id$="-filter-btn"]')) {
+    closeAllDropdowns();
+  }
+});
+
+function selectChatFilter(chatName, chatType) {
+  selectedChatFilter = chatName || null;
+  
+  ['mobile-search-input', 'desktop-search-input'].forEach(id => {
+    const pill = document.getElementById(`${id}-pill`);
+    const filterBtn = document.getElementById(`${id}-filter-btn`);
+    const filterLabel = document.getElementById(`${id}-filter-label`);
+    const pillText = document.getElementById(`${id}-pill-text`);
+    const pillIcon = document.getElementById(`${id}-pill-icon`);
+    const input = document.getElementById(id);
+    
+    if (selectedChatFilter) {
+      if (filterBtn) filterBtn.classList.add('hidden');
+      if (pill) pill.classList.remove('hidden');
+      if (pillText) pillText.textContent = selectedChatFilter;
+      
+      const icon = chatType === 'group' ? 'groups' : 'person';
+      if (pillIcon) pillIcon.textContent = icon;
+      
+      if (input) {
+        input.placeholder = `Search in ${selectedChatFilter}…`;
+      }
+    } else {
+      if (filterBtn) filterBtn.classList.remove('hidden');
+      if (pill) pill.classList.add('hidden');
+      if (filterLabel) filterLabel.textContent = 'All Chats';
+      if (input) {
+        input.placeholder = "Ask Archive Lens…";
+      }
+    }
+    
+    const searchInput = document.getElementById(`${id}-dropdown-search`);
+    if (searchInput) searchInput.value = '';
+    filterDropdownChats(id);
+  });
+  
+  closeAllDropdowns();
+}
+
+function clearChatFilter(id) {
+  selectChatFilter('', '');
+}
 
 // Sync inputs
 ['mobile-search-input', 'desktop-search-input'].forEach(id => {
@@ -316,7 +511,10 @@ async function triggerSearch() {
   isSearching = true;
   showLoadingState();
   try {
-    const response = await api.postStream('/api/search/text', { query });
+    const response = await api.postStream('/api/search/text', { 
+      query,
+      chat_name: selectedChatFilter
+    });
     await processSearchStream(response, query);
   } catch(e) {
     showError('Search failed. Please try again.');
@@ -388,7 +586,53 @@ function showLoadingState() {
   document.getElementById('mobile-results-area').classList.remove('hidden');
 }
 
+function formatCopyableText(query, results) {
+  let text = `Question: ${query}\n\n`;
+  if (results && results.length > 0) {
+    text += `Retrieved Sources:\n`;
+    results.forEach((r, idx) => {
+      const timestampStr = r.timestamp ? new Date(r.timestamp).toLocaleString() : 'Unknown Date';
+      const sender = r.sender || 'Unknown';
+      const chat = r.chat_name || 'Unknown';
+      const typeLabel = r.type ? (r.type.charAt(0).toUpperCase() + r.type.slice(1)) : 'Text';
+      text += `\n[Source #${idx + 1}] (${typeLabel} Match: ${Math.round((r.score || 0) * 100)}%)\n`;
+      text += `Sender: ${sender}\n`;
+      text += `Chat: ${chat}\n`;
+      text += `Timestamp: ${timestampStr}\n`;
+      text += `Message:\n"${r.text || ''}"\n`;
+    });
+  } else {
+    text += `No sources retrieved.`;
+  }
+  return text;
+}
+
+function copyContextText(btn) {
+  const container = btn.closest('details');
+  const textarea = container.querySelector('textarea');
+  if (!textarea) return;
+  
+  navigator.clipboard.writeText(textarea.value).then(() => {
+    const iconSpan = btn.querySelector('.material-symbols-outlined');
+    if (iconSpan) {
+      const originalText = iconSpan.textContent;
+      iconSpan.textContent = 'check';
+      btn.classList.add('bg-green-500/10', 'text-green-600');
+      btn.classList.remove('text-primary');
+      setTimeout(() => {
+        iconSpan.textContent = originalText;
+        btn.classList.remove('bg-green-500/10', 'text-green-600');
+        btn.classList.add('text-primary');
+      }, 2000);
+    }
+  }).catch(() => {
+    textarea.select();
+    document.execCommand('copy');
+  });
+}
+
 function renderResults(results, query) {
+  const copyableText = formatCopyableText(query, results);
   const answerHtml = `
     <div id="ai-answer-card" class="fade-in rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5 p-5 shadow-sm">
       <div class="flex items-center gap-2 mb-3">
@@ -401,6 +645,25 @@ function renderResults(results, query) {
       <div class="flex gap-1 mt-2" id="ai-typing-indicator">
         <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
       </div>
+      
+      <!-- Copyable Prompt Context Section -->
+      <details class="group mt-4 border border-primary/10 rounded-xl bg-surface-container-lowest/70 overflow-hidden">
+        <summary class="flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-on-surface-variant cursor-pointer hover:bg-surface-container-low transition-colors list-none select-none">
+          <div class="flex items-center gap-2 text-primary font-semibold">
+            <span class="material-symbols-outlined text-base">source</span>
+            <span>Question & Sources Context</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="event.preventDefault(); copyContextText(this);" class="p-1.5 hover:bg-primary/5 transition-colors rounded-lg flex items-center justify-center text-primary" title="Copy context to clipboard">
+              <span class="material-symbols-outlined text-sm">content_copy</span>
+            </button>
+            <span class="material-symbols-outlined transition-transform duration-200 group-open:rotate-180 text-outline">expand_more</span>
+          </div>
+        </summary>
+        <div class="p-3 border-t border-primary/10">
+          <textarea readonly class="w-full h-36 p-2.5 font-mono text-[11px] text-on-surface bg-surface-container-lowest/50 border border-outline-variant/30 rounded-lg focus:outline-none focus:border-primary/50 resize-none" style="line-height: 1.4;">${escapeHtml(copyableText)}</textarea>
+        </div>
+      </details>
     </div>`;
 
   const resultsHtml = results.length === 0
@@ -528,6 +791,9 @@ async function submitImageSearch() {
   try {
     const formData = new FormData();
     formData.append('file', currentImageFile);
+    if (selectedChatFilter) {
+      formData.append('chat_name', selectedChatFilter);
+    }
     const response = await api.postForm('/api/search/image', formData);
     await processSearchStream(response, '[Image search]');
   } catch(e) {
@@ -566,6 +832,7 @@ async function triggerSync() {
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
   loadSyncStatus();
+  fetchChats();
   // Handle incoming search query parameter if redirected from history
   const urlParams = new URLSearchParams(window.location.search);
   const queryParam = urlParams.get('q');

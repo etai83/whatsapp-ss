@@ -13,7 +13,7 @@ import asyncio
 import sys
 import time
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime
 from loguru import logger
 import schedule
 from datetime import timezone
@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from app.lib.config import get_settings
 from daemon.state import SyncState
-from daemon.notify import notify_session_expired, notify_sync_failed
+from daemon.notify import notify_sync_failed
 
 
 def setup_logging():
@@ -280,7 +280,7 @@ def main():
     trigger_file = Path("./sync_trigger")
     
     logger.info("Daemon running. Press Ctrl+C to stop.")
-    logger.info(f"To manually trigger a sync: touch ./sync_trigger  OR use the web app Settings page")
+    logger.info("To manually trigger a sync: touch ./sync_trigger  OR use the web app Settings page")
     
     while True:
         schedule.run_pending()

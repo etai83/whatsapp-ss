@@ -1,8 +1,7 @@
 """Chats browsing endpoints."""
 import json
 from pathlib import Path
-from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from ..lib.auth import require_auth
 from ..lib.config import get_settings
 from ..lib.demo_data import DEMO_CHATS

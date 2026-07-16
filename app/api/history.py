@@ -1,6 +1,5 @@
 """Search history endpoints."""
 from fastapi import APIRouter, Depends, Query
-from fastapi import Request
 from ..lib.auth import require_auth
 from ..lib.config import get_settings
 from ..lib.demo_data import DEMO_HISTORY

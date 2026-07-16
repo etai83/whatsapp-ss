@@ -27,10 +27,12 @@ def create_session_token() -> str:
 
 
 def validate_session_token(token: str) -> bool:
+    if not token:
+        return False
     try:
         _serializer().loads(token, max_age=SESSION_MAX_AGE)
         return True
-    except (BadSignature, SignatureExpired):
+    except (BadSignature, SignatureExpired, TypeError):
         return False
 
 

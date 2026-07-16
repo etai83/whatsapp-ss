@@ -2,7 +2,6 @@
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException
 from fastapi.responses import StreamingResponse
 from fastapi import Request
-from pydantic import BaseModel
 from ..lib.auth import require_auth
 from ..lib import rag
 from ..lib.config import get_settings
@@ -70,7 +69,6 @@ async def search_image(
     if chat_name:
         chat_name = chat_name.strip()
     results, answer_stream = await rag.search_image(content, mime_type, chat_name=chat_name)
-    image_count = sum(1 for r in results if r.get("type") == "image")
 
     async def stream():
         yield f"data: {json.dumps({'type': 'results', 'results': results})}\n\n"

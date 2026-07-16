@@ -1,6 +1,5 @@
 """Embedding pipeline: chunk, transcribe, embed, store."""
 from __future__ import annotations
-import asyncio
 import hashlib
 from datetime import datetime
 from pathlib import Path
@@ -10,7 +9,6 @@ sys.path.insert(0, '.')
 
 from app.lib import chroma
 from app.lib import gemini as gemini_client
-from app.lib.config import get_settings
 
 
 def _doc_id(chat: str, ts: str, text: str, chunk_idx: int = 0) -> str:

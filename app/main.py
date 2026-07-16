@@ -5,14 +5,13 @@ from pathlib import Path
 # Add app directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from fastapi import FastAPI, Request, Depends
+from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth, search, history, media, settings, sync, chats
 from app.lib.config import get_settings
-from app.lib.auth import require_auth
 
 app = FastAPI(
     title="Archive Lens",

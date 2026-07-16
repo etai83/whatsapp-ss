@@ -64,11 +64,12 @@ async def search_text(
     chat_name: str | None = None,
 ) -> tuple[list[dict], AsyncIterator[str]]:
     """Return (results, answer_stream) for a text query."""
+    import asyncio
     settings = get_settings()
     
     query_lower = query.lower()
     if "summarize the last 3 messages" in query_lower or "summarize last 3 messages" in query_lower:
-        last_msgs = get_last_n_messages(3, chat_filter=chat_name)
+        last_msgs = await asyncio.to_thread(get_last_n_messages, 3, chat_filter=chat_name)
         if not last_msgs:
             return [], _demo_stream("No messages found in your WhatsApp history. Please sync your WhatsApp messages first.")
         
@@ -108,7 +109,7 @@ async def search_text(
         return results, answer_stream
 
     elif "show me the last message" in query_lower or "show me last message" in query_lower or query_lower.strip("?.") == "what is the last message" or query_lower == "last message":
-        last_msgs = get_last_n_messages(1, chat_filter=chat_name)
+        last_msgs = await asyncio.to_thread(get_last_n_messages, 1, chat_filter=chat_name)
         if not last_msgs:
             return [], _demo_stream("No messages found in your WhatsApp history. Please sync your WhatsApp messages first.")
         
@@ -189,7 +190,7 @@ async def search_image(
     where = {"chat_name": chat_name} if chat_name else None
     results = await chroma.query(embedding, n_results=n_results, where=where)
     context_chunks = [r["text"] for r in results[:3]]
-    answer_stream = llm.generate_answer_stream(context_chunks, f"[Image query] Find messages related to this image.")
+    answer_stream = llm.generate_answer_stream(context_chunks, "[Image query] Find messages related to this image.")
     return results, answer_stream
 
 

@@ -1,6 +1,5 @@
 """Mock data used when DEMO_MODE=true."""
 from datetime import datetime, timedelta
-import random
 
 _now = datetime.now()
 

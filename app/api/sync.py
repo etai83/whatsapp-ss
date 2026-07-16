@@ -7,7 +7,6 @@ import json
 from pydantic import BaseModel
 from typing import Optional
 from pathlib import Path
-from datetime import datetime
 import asyncio
 from daemon.state import SyncState
 

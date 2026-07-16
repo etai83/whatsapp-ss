@@ -1,6 +1,5 @@
 """Google Gemini API client for embeddings, transcription, and chat."""
 from __future__ import annotations
-import base64
 import asyncio
 from typing import AsyncIterator
 from google import genai

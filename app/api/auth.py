@@ -1,6 +1,5 @@
 """Auth endpoints: login and logout."""
-from fastapi import APIRouter, Response, Request, HTTPException, status
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Response, Request, HTTPException
 from pydantic import BaseModel
 from ..lib.auth import (
     verify_pin, create_session_token, SESSION_COOKIE, SESSION_MAX_AGE, hash_pin

@@ -81,17 +81,29 @@ async def get_media_file(
     _: None = Depends(require_auth),
 ):
     """Serve a local media file to authenticated users."""
+    import os
+
     file_path = Path(path)
-    if not file_path.exists():
+    base_dir = Path("media").resolve()
+    resolved_path = file_path.resolve()
+
+    try:
+        common = os.path.commonpath([str(base_dir), str(resolved_path)])
+        if common != str(base_dir):
+            raise HTTPException(status_code=403, detail="Access denied")
+    except ValueError:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    if not resolved_path.exists():
         raise HTTPException(status_code=404, detail="File not found")
         
-    if not file_path.is_file():
+    if not resolved_path.is_file():
         raise HTTPException(status_code=400, detail="Invalid path")
         
     # Allow serving only if path is a file (and not a system path like /etc/passwd)
     # Since this is a personal app, check if suffix is a typical media/document type for safety
     allowed_suffixes = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".opus", ".ogg", ".mp3", ".wav", ".pdf", ".docx", ".xlsx", ".xls", ".txt"}
-    if file_path.suffix.lower() not in allowed_suffixes:
+    if resolved_path.suffix.lower() not in allowed_suffixes:
         raise HTTPException(status_code=403, detail="File type not allowed")
         
-    return FileResponse(file_path)
+    return FileResponse(resolved_path)

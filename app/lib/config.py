@@ -2,7 +2,6 @@
 from pydantic_settings import BaseSettings
 from pydantic import Field
 from typing import Literal
-import os
 
 
 class Settings(BaseSettings):

@@ -8,7 +8,6 @@ from zoneinfo import ZoneInfo
 
 from loguru import logger
 from .config import get_settings
-from . import gemini as gemini_client
 
 
 _SYSTEM_PROMPT = """\

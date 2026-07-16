@@ -1,6 +1,5 @@
 """Google Drive client for syncing ChromaDB and storing media."""
 from __future__ import annotations
-import io
 import os
 import zipfile
 from pathlib import Path

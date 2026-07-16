@@ -106,3 +106,23 @@ def test_dynamic_gemini_client_updates():
     client_2 = app_gemini._get_client()
     assert app_gemini._client_api_key == "another_new_key"
     assert client_1 is not client_2
+
+
+def test_insecure_default_secret_key_fixed(monkeypatch):
+    # Ensure SECRET_KEY is not in the environment
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+
+    # 1. Instantiate Settings and verify secret_key is not the insecure static "changeme"
+    settings_1 = app_config.Settings()
+    assert settings_1.secret_key != "changeme"
+    assert len(settings_1.secret_key) >= 32
+
+    # 2. Instantiate a second Settings object and verify it generates a different key
+    settings_2 = app_config.Settings()
+    assert settings_2.secret_key != "changeme"
+    assert settings_1.secret_key != settings_2.secret_key
+
+    # 3. Verify that if SECRET_KEY is explicitly configured, it uses that configuration
+    monkeypatch.setenv("SECRET_KEY", "user_defined_secure_key_123")
+    settings_configured = app_config.Settings()
+    assert settings_configured.secret_key == "user_defined_secure_key_123"

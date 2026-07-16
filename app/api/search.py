@@ -1,8 +1,8 @@
 """Search endpoint with RAG answer streaming."""
+import asyncio
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException
 from fastapi.responses import StreamingResponse
 from fastapi import Request
-from pydantic import BaseModel
 from ..lib.auth import require_auth
 from ..lib import rag
 from ..lib.config import get_settings
@@ -46,7 +46,7 @@ async def search_text(request: Request, _: None = Depends(require_auth)):
 
     settings = get_settings()
     if not settings.demo_mode:
-        _save_to_history(query, "text", len(results), image_count)
+        await asyncio.to_thread(_save_to_history, query, "text", len(results), image_count)
 
     async def stream():
         # First event: results metadata
@@ -71,6 +71,10 @@ async def search_image(
         chat_name = chat_name.strip()
     results, answer_stream = await rag.search_image(content, mime_type, chat_name=chat_name)
     image_count = sum(1 for r in results if r.get("type") == "image")
+
+    settings = get_settings()
+    if not settings.demo_mode:
+        await asyncio.to_thread(_save_to_history, file.filename or "image_query", "image", len(results), image_count)
 
     async def stream():
         yield f"data: {json.dumps({'type': 'results', 'results': results})}\n\n"

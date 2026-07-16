@@ -3,6 +3,7 @@ from pydantic_settings import BaseSettings
 from pydantic import Field
 from typing import Literal
 import os
+import secrets
 
 
 class Settings(BaseSettings):
@@ -10,7 +11,10 @@ class Settings(BaseSettings):
     demo_mode: bool = Field(default=True, alias="DEMO_MODE")
 
     # Auth
-    secret_key: str = Field(default="changeme", alias="SECRET_KEY")
+    secret_key: str = Field(
+        default_factory=lambda: secrets.token_urlsafe(32),
+        alias="SECRET_KEY",
+    )
     pin_hash: str = Field(default="", alias="PIN_HASH")
 
     # Gemini

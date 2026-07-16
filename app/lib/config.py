@@ -13,6 +13,12 @@ class Settings(BaseSettings):
     secret_key: str = Field(default="changeme", alias="SECRET_KEY")
     pin_hash: str = Field(default="", alias="PIN_HASH")
 
+    # CORS
+    allowed_origins: list[str] = Field(
+        default=["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:3000"],
+        alias="ALLOWED_ORIGINS",
+    )
+
     # Gemini
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
     gemini_embedding_model: str = Field(
@@ -85,6 +91,8 @@ def load_settings_from_json(settings: Settings) -> None:
                 settings.sync_limit = int(stored["sync_limit"])
             if "pin_hash" in stored:
                 settings.pin_hash = stored["pin_hash"]
+            if "allowed_origins" in stored:
+                settings.allowed_origins = stored["allowed_origins"]
             
             # Handle drive sync
             drive_enabled = stored.get("drive_sync_enabled", False)
